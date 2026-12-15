@@ -1,0 +1,308 @@
+/**
+ * Element Plus 主题适配（浮层/弹窗/反馈/日期/标签页等）
+ */
+html[data-theme] .el-overlay {
+  background-color: var(--color-overlay);
+}
+
+/* ---------- Popper / Dropdown / Select Dropdown ---------- */
+html[data-theme] .el-popper.is-light {
+  background-color: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+
+  .el-popper__arrow::before {
+    background-color: var(--color-panel-secondary);
+    border-color: var(--color-border);
+  }
+}
+
+html[data-theme] .el-popper.is-dark {
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+
+  .el-popper__arrow::before {
+    background-color: var(--color-bg-subtle);
+    border-color: var(--color-border);
+  }
+}
+
+html[data-theme] .el-dropdown-menu {
+  background-color: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  box-shadow: var(--shadow-md);
+}
+
+html[data-theme] .el-dropdown-menu__item {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  padding: 7px 12px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+
+  &:not(.is-disabled):hover,
+  &:not(.is-disabled):focus {
+    background-color: var(--color-panel-hover);
+    color: var(--color-text);
+  }
+
+  &.is-disabled {
+    color: var(--color-muted);
+  }
+}
+
+html[data-theme] .el-dropdown-menu__item--divided {
+  border-top-color: var(--color-border);
+}
+
+html[data-theme] .el-select-dropdown,
+html[data-theme] .el-dropdown__popper.el-popper,
+html[data-theme] .el-select__popper.el-popper {
+  background-color: var(--color-panel-secondary);
+  border-color: var(--color-border);
+}
+
+html[data-theme] .el-select-dropdown__empty {
+  color: var(--color-muted);
+}
+
+html[data-theme] .el-popper.is-light.el-select__popper {
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Dialog ---------- */
+html[data-theme] .el-dialog {
+  --el-dialog-bg-color: var(--color-panel);
+  --el-dialog-title-font-size: var(--font-size-lg);
+  max-width: calc(100vw - 32px);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+
+  .el-dialog__header {
+    padding-bottom: 14px;
+    margin-right: 32px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .el-dialog__title {
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .el-dialog__body {
+    color: var(--color-text-secondary);
+    padding: 18px 0;
+  }
+
+  .el-dialog__footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .el-dialog__headerbtn {
+    top: 14px;
+    right: 14px;
+
+    .el-dialog__close {
+      color: var(--color-muted);
+
+      &:hover {
+        color: var(--color-text);
+      }
+    }
+  }
+}
+
+html[data-theme] .el-drawer {
+  --el-drawer-bg-color: var(--color-panel);
+  background-color: var(--color-panel);
+  border-left: 1px solid var(--color-border);
+  color: var(--color-text);
+
+  .el-drawer__header {
+    color: var(--color-text);
+    margin-bottom: 16px;
+  }
+}
+
+/* ---------- MessageBox / Message / Notification ---------- */
+html[data-theme] .el-message-box {
+  --el-messagebox-title-color: var(--color-text);
+  --el-messagebox-content-color: var(--color-text-secondary);
+  --el-messagebox-border-radius: var(--radius-xl);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+
+  .el-message-box__title {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .el-message-box__headerbtn .el-message-box__close {
+    color: var(--color-muted);
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .el-message-box__input .el-input__wrapper {
+    background-color: var(--color-panel-secondary);
+  }
+}
+
+html[data-theme] .el-message {
+  --el-message-bg-color: var(--color-panel-secondary);
+  --el-message-border-color: var(--color-border);
+  --el-message-text-color: var(--color-text);
+  background-color: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+
+  .el-message__content {
+    color: var(--color-text);
+  }
+}
+
+html[data-theme] .el-notification {
+  --el-notification-bg-color: var(--color-panel-secondary);
+  --el-notification-border-color: var(--color-border);
+  --el-notification-title-color: var(--color-text);
+  --el-notification-content-color: var(--color-text-secondary);
+  --el-notification-border-radius: var(--radius-lg);
+  background-color: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Loading ---------- */
+html[data-theme] .el-loading-mask {
+  background-color: var(--color-loading-mask);
+
+  .el-loading-text {
+    color: var(--color-text-secondary);
+  }
+
+  .el-loading-spinner .path {
+    stroke: var(--color-primary);
+  }
+
+  .el-loading-spinner .el-loading-text {
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ---------- Date / Time Picker ---------- */
+html[data-theme] .el-picker-panel {
+  --el-datepicker-text-color: var(--color-text-secondary);
+  --el-datepicker-off-text-color: var(--color-muted);
+  --el-datepicker-header-text-color: var(--color-muted-strong);
+  --el-datepicker-icon-color: var(--color-muted);
+  --el-datepicker-border-color: var(--color-border);
+  --el-datepicker-inner-border-color: var(--color-border-subtle);
+  --el-datepicker-inrange-bg-color: var(--color-primary-soft);
+  --el-datepicker-inrange-hover-bg-color: var(--color-primary-soft);
+  --el-datepicker-active-color: var(--color-primary);
+  --el-datepicker-hover-text-color: var(--color-primary);
+  background-color: var(--color-panel-secondary);
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-md);
+
+  .el-date-table td.today .el-date-table-cell__text {
+    color: var(--color-primary);
+  }
+
+  .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .el-picker-panel__footer {
+    background-color: var(--color-panel-secondary);
+    border-top-color: var(--color-border);
+  }
+}
+
+html[data-theme] .el-date-editor.el-input__wrapper,
+html[data-theme] .el-date-editor .el-input__wrapper {
+  background-color: var(--color-panel-secondary);
+}
+
+html[data-theme] .el-picker-panel__icon-btn {
+  color: var(--color-muted);
+}
+
+/* ---------- Tabs / Alert / Filter / Scrollbar ---------- */
+html[data-theme] .el-tabs {
+  --el-color-primary: var(--color-primary);
+  --el-text-color-primary: var(--color-text);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-border-color-light: var(--color-border);
+
+  .el-tabs__nav-wrap::after {
+    background-color: var(--color-border);
+  }
+
+  .el-tabs__item {
+    color: var(--color-muted);
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    &.is-active {
+      color: var(--color-primary);
+    }
+  }
+}
+
+html[data-theme] .el-alert {
+  --el-alert-bg-color: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-panel-secondary);
+  color: var(--color-text-secondary);
+}
+
+html[data-theme] .el-table-filter {
+  background-color: var(--color-panel-secondary);
+  border-color: var(--color-border);
+
+  .el-table-filter__list-item {
+    color: var(--color-text-secondary);
+
+    &:hover {
+      background-color: var(--color-panel-hover);
+    }
+
+    &.is-active {
+      color: var(--color-primary);
+    }
+  }
+
+  .el-table-filter__bottom {
+    border-top-color: var(--color-border);
+  }
+}
+
+html[data-theme] .el-scrollbar__thumb {
+  background-color: var(--color-scrollbar-thumb);
+}
+
+html[data-theme] .el-text--primary {
+  color: var(--color-primary);
+}

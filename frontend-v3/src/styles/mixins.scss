@@ -1,0 +1,68 @@
+$breakpoints: (
+  xs: 480px,
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  xxl: 1440px,
+  wide: 1600px,
+);
+
+@mixin respond-max($name) {
+  $width: map-get($breakpoints, $name);
+  @if $width {
+    @media (max-width: $width) {
+      @content;
+    }
+  }
+}
+
+@mixin respond-min($name) {
+  $width: map-get($breakpoints, $name);
+  @if $width {
+    @media (min-width: $width) {
+      @content;
+    }
+  }
+}
+
+@mixin surface($bg: var(--color-panel), $radius: var(--radius-card)) {
+  background-color: $bg;
+  border: 1px solid var(--color-border);
+  border-radius: $radius;
+}
+
+@mixin focus-ring {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-scrollbar-thumb);
+    border-radius: var(--radius-pill);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
