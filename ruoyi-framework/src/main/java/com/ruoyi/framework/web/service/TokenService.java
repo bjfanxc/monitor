@@ -62,7 +62,17 @@ public class TokenService
     public LoginUser getLoginUser(HttpServletRequest request)
     {
         // 获取请求携带的令牌
-        String token = getToken(request);
+        return getLoginUserByToken(getToken(request));
+    }
+
+    /**
+     * 根据令牌字符串获取用户身份信息，供无法携带请求头的场景(如 WebSocket 握手)复用同一套认证逻辑
+     *
+     * @param token 不含 Bearer 前缀的令牌
+     * @return 用户信息，令牌无效或已过期时返回 null
+     */
+    public LoginUser getLoginUserByToken(String token)
+    {
         if (StringUtils.isNotEmpty(token))
         {
             try

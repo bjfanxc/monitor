@@ -9,8 +9,9 @@ const CompressionPlugin = require('compression-webpack-plugin')
 
 const name = process.env.VUE_APP_TITLE || '监控管理系统' // 网页标题
 
-const baseUrl = 'https://api.monitorapps.vip' // 后端接口
-// const baseUrl = 'http://127.0.0.1:8080' // 后端接口
+// const baseUrl = 'https://api.monitorapps.vip' // 后端接口
+// 支持通过环境变量覆盖代理目标，便于联调指定端口
+const baseUrl = process.env.VUE_APP_PROXY_TARGET || 'http://127.0.0.1:8080' // 后端接口
 
 const port = process.env.port || process.env.npm_config_port || 80 // 端口
 
@@ -39,6 +40,8 @@ module.exports = {
       [process.env.VUE_APP_BASE_API]: {
         target: baseUrl,
         changeOrigin: true,
+        // 投屏使用 /ws/scrcpy/video WebSocket，需要开启代理的 ws 支持
+        ws: true,
         pathRewrite: {
           ['^' + process.env.VUE_APP_BASE_API]: ''
         }

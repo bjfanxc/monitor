@@ -57,9 +57,9 @@ spring:
   servlet:
     multipart:
       # 单个文件大小
-      max-file-size: 10MB
+      max-file-size: 100MB
       # 设置总上传的文件大小
-      max-request-size: 20MB
+      max-request-size: 100MB
   jackson:
     time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss
@@ -145,3 +145,82 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 模拟器 ADB 配置
+monitor:
+  adb:
+    # adb 可执行文件，已在系统 PATH 中可直接配置为 adb，也可配置绝对路径
+    path: adb
+    # 普通命令默认超时时间(秒)
+    default-timeout-seconds: 30
+    # APK 安装等长任务超时时间(秒)
+    install-timeout-seconds: 180
+    # 截图命令超时时间(秒)
+    screenshot-timeout-seconds: 30
+    # 命令输出字符集，留空时自动在 UTF-8 与 GBK 之间回退识别
+    output-charset: ""
+  # MuMu 模拟器命令行管理配置
+  mumu:
+    # MuMuManager.exe 绝对路径
+    manager-path: D:\Program Files\Netease\MuMu\nx_main\MuMuManager.exe
+    # MuMu 实例(vms)根目录，用于解析实例 ADB 端口映射
+    vms-path: D:\Program Files\Netease\MuMu\vms
+    # 管理命令默认超时时间(秒)
+    timeout-seconds: 30
+    # 实例启动等待上限(秒)
+    launch-wait-seconds: 90
+  # scrcpy 投屏进程管理配置
+  scrcpy:
+    # scrcpy 可执行文件：PATH 中的命令名或绝对路径
+    executable: scrcpy
+    # adb 可执行文件：用于启动前在线检查，并注入 scrcpy 子进程 PATH
+    adb-path: adb
+    # 最大并发投屏会话数
+    max-sessions: 6
+    # 启动状态确认等待时间(毫秒)，状态确认异步执行，不阻塞接口
+    startup-timeout: 3000
+    # 停止进程优雅退出等待时间(毫秒)
+    stop-timeout: 5000
+    # adb 状态检查超时时间(毫秒)
+    adb-timeout: 10000
+    # 固定追加参数；--no-window 不弹出本机窗口(隐含禁用视频播放)
+    # 本阶段仅做进程管理，后续视频流转发将改用 scrcpy-server 协议
+    args:
+      - --no-audio
+      - --no-window
+    # ---- 以下为 scrcpy-server 原生视频流(获取实时 H.264 数据)配置 ----
+    # 本机 scrcpy-server 文件路径，必须与本机 scrcpy 版本严格对应(scrcpy 5.0.1)
+    server-path: D:\Program Files\scrcpy-win64-v5.0.1\scrcpy-server
+    # scrcpy-server 推送到设备后的绝对路径
+    device-server-path: /data/local/tmp/scrcpy-server-v5.0.1.jar
+    # scrcpy server 版本号，作为 server 启动的首个参数，必须与 server-path 对应
+    server-version: 5.0.1
+    # 单设备视频 packet 有界队列容量，写满后丢弃最旧 packet
+    video-queue-capacity: 60
+    # 视频编码最大帧率，0 表示不限制
+    max-fps: 60
+    # 视频编码码率(bit/s)
+    video-bit-rate: 8000000
+    # 等待 scrcpy server 就绪并连接视频 socket 的总超时时间(毫秒)
+    connect-timeout: 15000
+    # 视频 socket 读取超时时间(毫秒)，0 表示不设置读取超时，由设备巡检与进程退出兜底
+    read-timeout: 0
+    # 单个视频 packet 允许的最大字节数
+    max-packet-bytes: 16777216
+    # 视频流异常中断后的最大重连次数与重连间隔(毫秒)
+    reconnect-attempts: 3
+    reconnect-delay: 3000
+    # 视频流会话的设备在线巡检间隔(毫秒)
+    device-check-interval: 10000
+    # ---- 以下为 WebSocket 实时视频推送配置 ----
+    # 单个浏览器客户端视频推送队列容量，写满后丢弃最旧消息并等待下一个关键帧
+    ws-queue-capacity: 60
+    # 单个浏览器客户端允许同时订阅的最大设备数
+    ws-max-subscriptions-per-client: 4
+    # 服务端心跳消息发送间隔(毫秒)，仅在发送队列空闲时发送
+    ws-heartbeat-interval: 15000
+    # 推送器检查投屏会话状态并在变化时推送的间隔(毫秒)
+    ws-status-interval: 1000
+    # WebSocket 连接最大空闲时间(毫秒)，用于回收僵死连接
+    ws-max-idle-timeout: 120000
+
