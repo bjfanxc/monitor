@@ -1,87 +1,112 @@
 <template>
-  <div class="monitor-device-page">
+  <div class="page-container monitor-device-page">
+    <AppPageHeader
+      eyebrow="MONITOR"
+      title="设备管理"
+      description="查看 MuMu 模拟器设备状态，支持启动、重启、截图、安装 APK 与打开实时投屏。"
+    >
+      <template #extra>
+        <span v-if="lastRefreshTime" class="refresh-tip">最近刷新：{{ lastRefreshTime }}</span>
+      </template>
+    </AppPageHeader>
+
     <!-- 顶部统计区域 -->
-    <el-row :gutter="16" class="stat-row">
+    <el-row :gutter="16" class="overview-row">
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-total">
-          <div class="stat-icon"><Cpu /></div>
-          <div class="stat-meta">
-            <div class="stat-label">设备总数</div>
-            <div class="stat-value">{{ stats.total }}</div>
+        <AppCard hoverable class="overview-card stat-total">
+          <div class="overview-label">
+            <Cpu :size="14" />
+            <span>设备总数</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.total }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-online">
-          <div class="stat-icon"><CircleCheck /></div>
-          <div class="stat-meta">
-            <div class="stat-label">在线设备</div>
-            <div class="stat-value">{{ stats.online }}</div>
+        <AppCard hoverable class="overview-card stat-online">
+          <div class="overview-label">
+            <CircleCheck :size="14" />
+            <span>在线设备</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.online }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-offline">
-          <div class="stat-icon"><CircleMinus /></div>
-          <div class="stat-meta">
-            <div class="stat-label">离线设备</div>
-            <div class="stat-value">{{ stats.offline }}</div>
+        <AppCard hoverable class="overview-card stat-offline">
+          <div class="overview-label">
+            <CircleMinus :size="14" />
+            <span>离线设备</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.offline }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-abnormal">
-          <div class="stat-icon"><TriangleAlert /></div>
-          <div class="stat-meta">
-            <div class="stat-label">异常设备</div>
-            <div class="stat-value">{{ stats.abnormal }}</div>
+        <AppCard hoverable class="overview-card stat-abnormal">
+          <div class="overview-label">
+            <TriangleAlert :size="14" />
+            <span>异常设备</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.abnormal }}</div>
+        </AppCard>
       </el-col>
     </el-row>
 
     <!-- 工具栏 -->
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <el-select v-model="statusFilter" size="small" class="filter-select" popper-class="device-dark-popper" placeholder="在线状态">
-          <el-option label="全部状态" value="" />
-          <el-option label="在线" value="online" />
-          <el-option label="离线" value="offline" />
-          <el-option label="异常" value="abnormal" />
-        </el-select>
-        <el-input
-          v-model="modelKeyword"
-          size="small"
-          class="filter-input"
-          placeholder="按设备型号搜索"
-          :prefix-icon="Search"
-          clearable
-          @keyup.enter="handleQuery"
-          @clear="handleQuery"
-        />
-        <el-button type="primary" size="small" :icon="Search" @click="handleQuery">搜索</el-button>
+    <AppCard class="device-toolbar-card" padding="sm">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <el-select v-model="statusFilter" class="filter-select" placeholder="在线状态">
+            <el-option label="全部状态" value="" />
+            <el-option label="在线" value="online" />
+            <el-option label="离线" value="offline" />
+            <el-option label="异常" value="abnormal" />
+          </el-select>
+          <el-input
+            v-model="modelKeyword"
+            class="filter-input"
+            placeholder="按设备型号搜索"
+            :prefix-icon="Search"
+            clearable
+            @keyup.enter="handleQuery"
+            @clear="handleQuery"
+          />
+          <AppButton variant="primary" size="sm" @click="handleQuery">
+            <template #icon><Search :size="14" /></template>
+            搜索
+          </AppButton>
+        </div>
+        <div class="toolbar-right">
+          <span class="auto-label">定时刷新</span>
+          <el-switch v-model="autoRefresh" @change="toggleAutoRefresh" />
+          <el-select v-model="refreshInterval" class="interval-select" @change="restartTimer">
+            <el-option v-for="opt in intervalOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+          </el-select>
+          <AppButton
+            v-hasPermi="['monitor:device:control']"
+            variant="outline"
+            size="sm"
+            :loading="startAllLoading"
+            @click="handleStartAll"
+          >
+            <template #icon><Play :size="14" /></template>
+            一键启动全部
+          </AppButton>
+          <AppButton variant="secondary" size="sm" :loading="loading" @click="getList(false)">
+            <template #icon><RefreshCw :size="14" /></template>
+            手动刷新
+          </AppButton>
+        </div>
       </div>
-      <div class="toolbar-right">
-        <span v-if="lastRefreshTime" class="refresh-tip">最近刷新：{{ lastRefreshTime }}</span>
-        <span class="auto-label">定时刷新</span>
-        <el-switch v-model="autoRefresh" style="--el-switch-on-color: #36cfc9" @change="toggleAutoRefresh" />
-        <el-select v-model="refreshInterval" size="small" class="interval-select" popper-class="device-dark-popper" @change="restartTimer">
-          <el-option v-for="opt in intervalOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-        </el-select>
-        <el-button v-hasPermi="['monitor:device:control']" type="success" plain size="small" :icon="Play" :loading="startAllLoading" @click="handleStartAll">一键启动全部</el-button>
-        <el-button type="primary" plain size="small" :icon="RefreshCw" :loading="loading" @click="getList(false)">手动刷新</el-button>
-      </div>
-    </div>
+    </AppCard>
 
     <!-- 设备卡片列表 -->
     <div v-loading="loading" class="device-grid-wrap">
       <el-empty v-if="!loading && filteredList.length === 0" description="暂无匹配的设备" />
       <el-row v-else :gutter="16">
         <el-col v-for="row in filteredList" :key="row.serial" :xs="24" :sm="12" :lg="8" :xl="6">
-          <div class="device-card" :class="[statusOf(row), { booting: row.state === 'booting' }]">
+          <AppCard hoverable padding="sm" class="device-card" :class="[statusOf(row), { booting: row.state === 'booting' }]">
             <div class="card-header">
               <div class="device-name">
-                <Smartphone />
+                <Smartphone :size="16" />
                 <span :title="row.model || row.instanceName || '未知设备'">{{ row.model || row.instanceName || '未知设备' }}</span>
               </div>
               <div class="status-badge">
@@ -113,56 +138,55 @@
             </div>
             <div class="card-footer">
               <el-tooltip content="查看详情" placement="top">
-                <el-button v-hasPermi="['monitor:device:query']" size="small" :icon="Eye" @click="handleDetail(row)">详情</el-button>
+                <el-button v-hasPermi="['monitor:device:query']" link type="primary" size="small" :icon="Eye" @click="handleDetail(row)">详情</el-button>
               </el-tooltip>
               <el-tooltip v-if="!row.processStarted" content="启动 MuMu 模拟器实例" placement="top">
-                <el-button v-hasPermi="['monitor:device:control']" size="small" type="primary" :icon="Play" :loading="isActionLoading(row.serial, 'start')" @click="handleStart(row)">启动</el-button>
+                <el-button v-hasPermi="['monitor:device:control']" link type="primary" size="small" :icon="Play" :loading="isActionLoading(row.serial, 'start')" @click="handleStart(row)">启动</el-button>
               </el-tooltip>
               <template v-else>
                 <el-tooltip content="关闭 MuMu 模拟器进程（整个模拟器将退出）" placement="top">
-                  <el-button v-hasPermi="['monitor:device:control']" size="small" type="danger" plain :icon="Power" :loading="isActionLoading(row.serial, 'shutdown')" @click="handleShutdown(row)">关闭</el-button>
+                  <el-button v-hasPermi="['monitor:device:control']" link type="danger" size="small" :icon="Power" :loading="isActionLoading(row.serial, 'shutdown')" @click="handleShutdown(row)">关闭</el-button>
                 </el-tooltip>
                 <el-tooltip content="重启 MuMu 模拟器进程（完全关闭后重新启动）" placement="top">
-                  <el-button v-hasPermi="['monitor:device:control']" size="small" type="warning" plain :icon="RefreshCw" :loading="isActionLoading(row.serial, 'restartEmu')" @click="handleRestartEmu(row)">进程重启</el-button>
+                  <el-button v-hasPermi="['monitor:device:control']" link type="primary" size="small" :icon="RefreshCw" :loading="isActionLoading(row.serial, 'restartEmu')" @click="handleRestartEmu(row)">进程重启</el-button>
                 </el-tooltip>
               </template>
               <el-tooltip content="获取截图" placement="top">
-                <el-button v-hasPermi="['monitor:device:query']" size="small" :icon="Camera" :disabled="!row.online" :loading="isActionLoading(row.serial, 'screenshot')" @click="handleScreenshot(row)">截图</el-button>
+                <el-button v-hasPermi="['monitor:device:query']" link type="primary" size="small" :icon="Camera" :disabled="!row.online" :loading="isActionLoading(row.serial, 'screenshot')" @click="handleScreenshot(row)">截图</el-button>
               </el-tooltip>
               <el-tooltip content="重启 Android 系统（adb reboot，模拟器进程不退出）" placement="top">
-                <el-button v-hasPermi="['monitor:device:control']" size="small" type="warning" plain :icon="RotateCcw" :disabled="!row.online" :loading="isActionLoading(row.serial, 'reboot')" @click="handleReboot(row)">系统重启</el-button>
+                <el-button v-hasPermi="['monitor:device:control']" link type="primary" size="small" :icon="RotateCcw" :disabled="!row.online" :loading="isActionLoading(row.serial, 'reboot')" @click="handleReboot(row)">系统重启</el-button>
               </el-tooltip>
               <el-tooltip content="安装 APK" placement="top">
-                <el-button v-hasPermi="['monitor:device:control']" size="small" type="success" plain :icon="Upload" :disabled="!row.online" @click="openInstall(row)">安装</el-button>
+                <el-button v-hasPermi="['monitor:device:control']" link type="primary" size="small" :icon="Upload" :disabled="!row.online" @click="openInstall(row)">安装</el-button>
               </el-tooltip>
               <el-tooltip content="打开实时投屏页面" placement="top">
                 <span class="placeholder-btn-wrap">
-                  <el-button v-hasPermi="['monitor:device:control']" size="small" type="primary" plain :icon="Video" :disabled="!row.online" @click="handleMirror(row)">投屏</el-button>
+                  <el-button v-hasPermi="['monitor:device:control']" link type="primary" size="small" :icon="Video" :disabled="!row.online" @click="handleMirror(row)">投屏</el-button>
                 </span>
               </el-tooltip>
               <el-tooltip content="刷新该设备状态" placement="top">
-                <el-button size="small" :icon="RefreshCw" circle :loading="isActionLoading(row.serial, 'refresh')" @click="refreshOne(row)" />
+                <el-button link type="primary" size="small" :icon="RefreshCw" :loading="isActionLoading(row.serial, 'refresh')" @click="refreshOne(row)">刷新</el-button>
               </el-tooltip>
             </div>
-          </div>
+          </AppCard>
         </el-col>
       </el-row>
     </div>
 
     <!-- 预留：实时日志区域 -->
-    <div class="log-panel">
-      <div class="log-panel-header">
-        <span class="log-title"><FileText /> 实时日志</span>
-        <el-tag size="small" type="info" effect="dark">预留区域</el-tag>
-      </div>
+    <AppCard class="log-panel" padding="sm" title="实时日志">
+      <template #extra>
+        <el-tag size="small" type="info" effect="plain">预留区域</el-tag>
+      </template>
       <div class="log-panel-body">
-        <FileText class="log-empty-icon" />
+        <FileText class="log-empty-icon" :size="28" />
         <span class="log-empty-text">实时日志通道预留中，后续将在此展示设备任务与 ADB 执行日志</span>
       </div>
-    </div>
+    </AppCard>
 
     <!-- 设备详情弹窗 -->
-    <el-dialog v-model="detailOpen" title="设备详情" width="560px" class="device-dark-dialog" append-to-body>
+    <el-dialog v-model="detailOpen" title="设备详情" width="560px" append-to-body>
       <div v-loading="detailLoading" class="detail-grid">
         <div class="detail-item"><span class="info-key">实例下标</span><span class="info-val">{{ detailData && detailData.vmIndex != null ? '#' + detailData.vmIndex : '--' }}</span></div>
         <div class="detail-item"><span class="info-key">实例名称</span><span class="info-val">{{ detailData && detailData.instanceName || '--' }}</span></div>
@@ -182,22 +206,22 @@
         <div class="detail-item"><span class="info-key">检测时间</span><span class="info-val">{{ detailData && detailData.checkedAt || '--' }}</span></div>
       </div>
       <template #footer>
-        <el-button size="small" @click="detailOpen = false">关 闭</el-button>
+        <AppButton variant="secondary" size="sm" @click="detailOpen = false">关 闭</AppButton>
       </template>
     </el-dialog>
 
     <!-- 设备截图弹窗 -->
-    <el-dialog v-model="shotOpen" :title="'设备截图 - ' + shotSerial" width="640px" class="device-dark-dialog" append-to-body @closed="revokeShotUrl">
+    <el-dialog v-model="shotOpen" :title="'设备截图 - ' + shotSerial" width="640px" append-to-body @closed="revokeShotUrl">
       <div v-loading="shotLoading" class="shot-wrap">
         <img v-if="shotUrl" :src="shotUrl" alt="设备截图" class="shot-img" />
       </div>
       <template #footer>
-        <el-button size="small" @click="shotOpen = false">关 闭</el-button>
+        <AppButton variant="secondary" size="sm" @click="shotOpen = false">关 闭</AppButton>
       </template>
     </el-dialog>
 
     <!-- 安装 APK 弹窗 -->
-    <el-dialog v-model="installOpen" :title="'安装 APK - ' + installSerial" width="520px" class="device-dark-dialog" append-to-body @closed="resetUpload">
+    <el-dialog v-model="installOpen" :title="'安装 APK - ' + installSerial" width="520px" append-to-body @closed="resetUpload">
       <el-upload
         ref="apkUpload"
         action="#"
@@ -217,8 +241,8 @@
         </template>
       </el-upload>
       <template #footer>
-        <el-button size="small" @click="installOpen = false">取 消</el-button>
-        <el-button size="small" type="primary" :loading="installLoading" :disabled="!uploadFile" @click="submitInstall">开始安装</el-button>
+        <AppButton variant="secondary" size="sm" @click="installOpen = false">取 消</AppButton>
+        <AppButton variant="primary" size="sm" :loading="installLoading" :disabled="!uploadFile" @click="submitInstall">开始安装</AppButton>
       </template>
     </el-dialog>
   </div>
@@ -246,6 +270,9 @@ import {
   Upload,
   Video
 } from 'lucide-vue-next'
+import AppButton from '@/components/app/AppButton.vue'
+import AppCard from '@/components/app/AppCard.vue'
+import AppPageHeader from '@/components/app/AppPageHeader.vue'
 import modal from '@/utils/modal'
 import {
   listEmulator,
@@ -686,97 +713,83 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .monitor-device-page {
-  min-height: calc(100vh - 84px);
-  padding: 16px;
-  background: linear-gradient(160deg, #0b1426 0%, #101c33 55%, #0c1527 100%);
-  border-radius: 8px;
-  color: #d6e1f5;
-
-  .stat-row {
-    margin-bottom: 16px;
+  .refresh-tip {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
   }
 
-  .stat-card {
-    display: flex;
-    align-items: center;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+  .overview-row {
+    margin-bottom: var(--spacing-gap);
+  }
 
-    &:hover {
-      transform: translateY(-2px);
-      border-color: rgba(54, 207, 201, 0.5);
-    }
+  .overview-card {
+    margin-bottom: var(--spacing-gap);
 
-    .stat-icon {
+    .overview-label {
       display: flex;
+      gap: 6px;
       align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      margin-right: 14px;
-      border-radius: 10px;
-
-      svg { width: 24px; height: 24px; }
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
     }
 
-    .stat-label {
-      font-size: 13px;
-      color: #8aa0c3;
+    .overview-value {
+      margin-top: 8px;
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.1;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
     }
 
-    .stat-value {
-      margin-top: 4px;
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1;
+    &.stat-online .overview-value {
+      color: var(--color-success);
     }
 
-    &.stat-total .stat-icon { color: #409eff; background: rgba(64, 158, 255, 0.14); }
-    &.stat-online .stat-icon { color: #36cfc9; background: rgba(54, 207, 201, 0.14); }
-    &.stat-online .stat-value { color: #36cfc9; }
-    &.stat-offline .stat-icon { color: #94a3b8; background: rgba(148, 163, 184, 0.14); }
-    &.stat-offline .stat-value { color: #cbd5e1; }
-    &.stat-abnormal .stat-icon { color: #ffa940; background: rgba(255, 169, 64, 0.14); }
-    &.stat-abnormal .stat-value { color: #ffa940; }
+    &.stat-offline .overview-value {
+      color: var(--color-muted-strong);
+    }
+
+    &.stat-abnormal .overview-value {
+      color: var(--color-warning);
+    }
+  }
+
+  .device-toolbar-card {
+    margin-bottom: var(--spacing-gap);
   }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
 
     .toolbar-left,
     .toolbar-right {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
+      align-items: center;
     }
 
-    .filter-select { width: 130px; }
-    .filter-input { width: 220px; }
-    .interval-select { width: 110px; }
-    .auto-label { font-size: 13px; color: #8aa0c3; }
-    .refresh-tip { font-size: 12px; color: #6b7f9f; margin-right: 4px; }
-
-    :deep(.el-input__inner) {
-      color: #d6e1f5;
-      background-color: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
+    .filter-select {
+      width: 132px;
     }
-    :deep(.el-input__inner::placeholder) { color: #6b7f9f; }
-    :deep(.el-input__icon),
-    :deep(.el-input__prefix) { color: #8aa0c3; }
+
+    .filter-input {
+      width: 220px;
+    }
+
+    .interval-select {
+      width: 104px;
+    }
+
+    .auto-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
   }
 
   .device-grid-wrap {
@@ -784,39 +797,29 @@ onBeforeUnmount(() => {
   }
 
   .device-card {
-    padding: 16px;
-    margin-bottom: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 4px solid #64748b;
-    border-radius: 10px;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    &.online { border-left-color: #36cfc9; }
-    &.offline { border-left-color: #64748b; }
-    &.abnormal { border-left-color: #ffa940; }
-    &.booting { border-left-color: #ffa940; }
+    margin-bottom: var(--spacing-gap);
 
     .card-header {
       display: flex;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
 
       .device-name {
         display: flex;
+        gap: 8px;
         align-items: center;
         min-width: 0;
-        font-size: 16px;
-        font-weight: 700;
-        color: #eef4ff;
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-text);
 
-        svg { flex-shrink: 0; width: 16px; height: 16px; margin-right: 8px; color: #36cfc9; }
+        svg {
+          flex-shrink: 0;
+          color: var(--color-muted);
+        }
+
         span {
           overflow: hidden;
           text-overflow: ellipsis;
@@ -827,107 +830,151 @@ onBeforeUnmount(() => {
       .status-badge {
         display: flex;
         flex-shrink: 0;
+        gap: 6px;
         align-items: center;
-        font-size: 12px;
+        font-size: var(--font-size-xs);
 
         .status-dot {
           width: 8px;
           height: 8px;
-          margin-right: 6px;
-          border-radius: 50%;
+          border-radius: var(--radius-pill);
         }
       }
     }
 
-    &.online .status-dot { background: #36cfc9; box-shadow: 0 0 8px #36cfc9; animation: pulse 1.6s infinite; }
-    &.online .status-text { color: #36cfc9; }
-    &.offline .status-dot { background: #64748b; }
-    &.offline .status-text { color: #94a3b8; }
-    &.abnormal .status-dot { background: #ffa940; box-shadow: 0 0 8px #ffa940; }
-    &.abnormal .status-text { color: #ffa940; }
-    &.booting .status-dot { background: #ffa940; box-shadow: 0 0 8px #ffa940; animation: pulse 1.6s infinite; }
-    &.booting .status-text { color: #ffa940; }
+    &.online .status-dot {
+      background: var(--color-success);
+      box-shadow: 0 0 0 3px var(--color-success-soft);
+      animation: pulse 1.6s infinite;
+    }
+
+    &.online .status-text {
+      color: var(--color-success);
+    }
+
+    &.offline .status-dot {
+      background: var(--color-muted);
+    }
+
+    &.offline .status-text {
+      color: var(--color-muted);
+    }
+
+    &.abnormal .status-dot,
+    &.booting .status-dot {
+      background: var(--color-warning);
+      box-shadow: 0 0 0 3px var(--color-warning-soft);
+    }
+
+    &.abnormal .status-text,
+    &.booting .status-text {
+      color: var(--color-warning);
+    }
+
+    &.booting .status-dot {
+      animation: pulse 1.6s infinite;
+    }
 
     .card-body {
       padding: 10px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid var(--color-border-subtle);
+      border-bottom: 1px solid var(--color-border-subtle);
     }
 
     .info-row {
       display: flex;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
       padding: 5px 0;
-      font-size: 13px;
+      font-size: var(--font-size-sm);
     }
 
-    .info-key { color: #8aa0c3; flex-shrink: 0; }
-    .info-val { color: #d6e1f5; text-align: right; word-break: break-all; }
-    .serial-val { font-family: Consolas, Monaco, 'Courier New', monospace; color: #7cc7ff; }
+    .info-key {
+      flex-shrink: 0;
+      color: var(--color-muted);
+    }
+
+    .info-val {
+      color: var(--color-text-secondary);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .serial-val {
+      font-family: var(--font-mono);
+      color: var(--color-text);
+    }
 
     .card-footer {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 4px 8px;
       padding-top: 12px;
 
-      :deep(.el-button) { margin-left: 0; }
-      .placeholder-btn-wrap { display: inline-block; }
+      :deep(.el-button) {
+        height: auto;
+        padding: 2px 4px;
+        margin-left: 0;
+      }
+
+      .placeholder-btn-wrap {
+        display: inline-flex;
+      }
     }
   }
 
   .log-panel {
-    margin-top: 4px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
-
-    .log-panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-
-      .log-title {
-        display: flex;
-        align-items: center;
-        font-size: 14px;
-        font-weight: 600;
-        color: #eef4ff;
-
-        svg { width: 15px; height: 15px; margin-right: 6px; color: #36cfc9; }
-      }
-    }
+    margin-top: var(--spacing-gap);
 
     .log-panel-body {
       display: flex;
       flex-direction: column;
+      gap: 8px;
       align-items: center;
       justify-content: center;
-      height: 140px;
-      color: #6b7f9f;
+      height: 120px;
+      color: var(--color-muted);
 
-      .log-empty-icon { width: 30px; height: 30px; margin-bottom: 8px; }
-      .log-empty-text { font-size: 13px; }
+      .log-empty-icon {
+        color: var(--color-muted);
+      }
+
+      .log-empty-text {
+        font-size: var(--font-size-sm);
+      }
     }
   }
 
   .detail-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px 20px;
+    gap: 12px;
 
     .detail-item {
       display: flex;
       flex-direction: column;
+      gap: 4px;
       padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--color-panel-secondary);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
 
-      .info-key { font-size: 12px; margin-bottom: 4px; }
-      .info-val { font-size: 14px; text-align: left; }
+      .info-key {
+        font-size: var(--font-size-xs);
+        color: var(--color-muted);
+      }
+
+      .info-val {
+        font-size: var(--font-size-base);
+        color: var(--color-text);
+        word-break: break-all;
+      }
+
+      .serial-val {
+        font-family: var(--font-mono);
+      }
     }
   }
 
@@ -939,50 +986,47 @@ onBeforeUnmount(() => {
 
     .shot-img {
       max-width: 100%;
-      border-radius: 6px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
     }
+  }
+
+  .apk-upload-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--color-muted);
+  }
+
+  :deep(.el-upload__text em) {
+    color: var(--color-primary);
   }
 }
 
 @keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.35; }
-  100% { opacity: 1; }
-}
-</style>
-
-<style lang="scss">
-/* 弹窗挂载在 body 下，使用页面专属 class 避免污染其他页面 */
-.device-dark-dialog {
-  background: #101c33 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-
-  .el-dialog__header { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-  .el-dialog__title { color: #eef4ff; }
-  .el-dialog__headerbtn .el-dialog__close { color: #8aa0c3; }
-  .el-dialog__body { color: #d6e1f5; }
-
-  .el-upload-dragger {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.15);
+  0% {
+    opacity: 1;
   }
-  .el-upload-dragger .el-upload__text,
-  .el-upload__tip { color: #8aa0c3; }
-  .el-upload-list__item { color: #d6e1f5; }
-  .apk-upload-icon { width: 40px; height: 40px; color: #8aa0c3; }
+
+  50% {
+    opacity: 0.4;
+  }
+
+  100% {
+    opacity: 1;
+  }
 }
 
-.device-dark-popper {
-  background: #101c33 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+@media (max-width: 768px) {
+  .monitor-device-page {
+    .filter-select,
+    .filter-input,
+    .interval-select {
+      width: 100%;
+    }
 
-  .el-select-dropdown__item { color: #d6e1f5; }
-  .el-select-dropdown__item.hover,
-  .el-select-dropdown__item:hover { background: rgba(54, 207, 201, 0.12); }
-  .el-select-dropdown__item.selected { color: #36cfc9; }
-  .popper__arrow::after { border-bottom-color: #101c33 !important; }
-  .popper__arrow { border-bottom-color: rgba(255, 255, 255, 0.12) !important; }
-  .el-popper__arrow::before { background: #101c33 !important; border-color: rgba(255, 255, 255, 0.12) !important; }
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 </style>

@@ -19,7 +19,7 @@
 
   /* 文字 */
   --color-text: #f3f4f8;
-  --color-text-secondary: #b9bfce;
+  --color-text-secondary: #c9cedc;
   --color-muted: #7e8598;
   --color-muted-strong: #9da4b6;
 
@@ -99,7 +99,9 @@
 
   /* 排版 */
   --font-sans:
-    'Inter', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui,
+    sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --font-size-xs: 12px;
   --font-size-sm: 13px;
@@ -107,18 +109,18 @@
   --font-size-md: 15px;
   --font-size-lg: 16px;
   --font-size-xl: 18px;
-  --font-size-2xl: 22px;
+  --font-size-2xl: 24px;
   --font-size-3xl: 28px;
   --font-size-4xl: 34px;
   --line-height-tight: 1.25;
-  --line-height-base: 1.6;
+  --line-height-base: 1.5;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --typography-body: var(--font-weight-regular) var(--font-size-base) / var(--line-height-base)
     var(--font-sans);
-  --typography-title: var(--font-weight-semibold) var(--font-size-xl) / var(--line-height-tight)
+  --typography-title: var(--font-weight-semibold) var(--font-size-2xl) / var(--line-height-tight)
     var(--font-sans);
 
   /* 阴影（低对比度，避免大面积阴影） */

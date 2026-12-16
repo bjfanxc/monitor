@@ -8,10 +8,19 @@ import { resolveMenuIcon } from '../utils/menuIcon'
 
 defineOptions({ name: 'SidebarMenuItem' })
 
-const props = defineProps<{
-  item: AppRouteRecord
-  basePath?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    item: AppRouteRecord
+    basePath?: string
+    depth?: number
+  }>(),
+  {
+    basePath: '',
+    depth: 0,
+  }
+)
+
+const nodeClass = computed(() => ['sidebar-node', `sidebar-node--depth-${Math.min(props.depth, 2)}`])
 
 const route = useRoute()
 const router = useRouter()
@@ -77,6 +86,7 @@ function handleSelect(index: string): void {
 <template>
   <el-menu-item
     v-if="visibleChildren.length === 0 || hasSingleChild"
+    :class="nodeClass"
     :index="leafFullPath"
     @click="handleSelect(leafFullPath)"
   >
@@ -87,7 +97,7 @@ function handleSelect(index: string): void {
       <span>{{ leafTitle }}</span>
     </template>
   </el-menu-item>
-  <el-sub-menu v-else :index="fullPath">
+  <el-sub-menu v-else :class="nodeClass" :index="fullPath">
     <template #title>
       <el-icon v-if="groupIcon">
         <component :is="groupIcon" :size="16" />
@@ -99,6 +109,7 @@ function handleSelect(index: string): void {
       :key="child.path"
       :item="child"
       :base-path="fullPath"
+      :depth="props.depth + 1"
     />
   </el-sub-menu>
 </template>

@@ -34,22 +34,30 @@
           <span class="serial-text">{{ device.serial }}</span>
           <span v-if="device.screenResolution"> / {{ device.screenResolution }}</span>
         </div>
-        <el-button
+        <AppButton
           v-if="device.online"
           v-hasPermi="['monitor:device:control']"
-          size="small"
-          type="primary"
-          :icon="Play"
+          variant="primary"
+          size="sm"
           :loading="starting"
           @click="emitStart"
-        >开始投屏</el-button>
-        <el-button v-else size="small" :icon="RefreshCw" @click="emit('refresh')">刷新状态</el-button>
+        >
+          <template #icon><Play :size="14" /></template>
+          开始投屏
+        </AppButton>
+        <AppButton v-else variant="secondary" size="sm" @click="emit('refresh')">
+          <template #icon><RefreshCw :size="14" /></template>
+          刷新状态
+        </AppButton>
       </div>
 
       <div v-if="active && errorMessage" class="video-mask error-mask">
-        <TriangleAlert class="mask-icon" />
+        <TriangleAlert class="mask-icon" :size="26" />
         <div class="mask-text">{{ errorMessage }}</div>
-        <el-button size="small" type="warning" plain :icon="RefreshCw" @click="handleRetry">重新连接</el-button>
+        <AppButton variant="outline" size="sm" @click="handleRetry">
+          <template #icon><RefreshCw :size="14" /></template>
+          重新连接
+        </AppButton>
       </div>
       <div v-else-if="active && !firstFrame" class="video-mask">
         <LoaderCircle class="mask-icon spin" />
@@ -85,9 +93,24 @@
     <div class="tile-footer">
       <span class="serial-text" :title="device.serial">{{ device.serial }}</span>
       <div class="footer-actions">
-        <el-button v-if="active" v-hasPermi="['monitor:device:control']" size="small" type="danger" plain :icon="CirclePause" @click="handleStop">停止投屏</el-button>
-        <el-button v-if="active" size="small" :icon="Maximize2" @click="emit('zoom')">{{ zoomed ? '还原' : '放大' }}</el-button>
-        <el-button size="small" :icon="X" @click="emit('close')">关闭窗口</el-button>
+        <AppButton
+          v-if="active"
+          v-hasPermi="['monitor:device:control']"
+          variant="danger"
+          size="sm"
+          @click="handleStop"
+        >
+          <template #icon><CirclePause :size="14" /></template>
+          停止投屏
+        </AppButton>
+        <AppButton v-if="active" variant="outline" size="sm" @click="emit('zoom')">
+          <template #icon><Maximize2 :size="14" /></template>
+          {{ zoomed ? '还原' : '放大' }}
+        </AppButton>
+        <AppButton variant="secondary" size="sm" @click="emit('close')">
+          <template #icon><X :size="14" /></template>
+          关闭窗口
+        </AppButton>
       </div>
     </div>
 
@@ -96,19 +119,17 @@
       :title="'输入文字 - ' + device.serial"
       width="420px"
       append-to-body
-      class="device-dark-dialog"
     >
       <el-input
         v-model="textValue"
-        size="small"
         maxlength="200"
         placeholder="仅支持 ASCII 字母、数字和常见标点"
         @keyup.enter="submitText"
       />
       <div class="text-dialog-tip">文本将通过 adb input text 注入到当前设备，不会影响其他设备。</div>
       <template #footer>
-        <el-button size="small" @click="textDialogVisible = false">取消</el-button>
-        <el-button size="small" type="primary" :loading="textSubmitting" @click="submitText">发送</el-button>
+        <AppButton variant="secondary" size="sm" @click="textDialogVisible = false">取消</AppButton>
+        <AppButton variant="primary" size="sm" :loading="textSubmitting" @click="submitText">发送</AppButton>
       </template>
     </el-dialog>
   </div>
@@ -131,6 +152,7 @@ import {
   Video,
   X
 } from 'lucide-vue-next'
+import AppButton from '@/components/app/AppButton.vue'
 import modal from '@/utils/modal'
 import MirrorPlayer from './player.ts'
 import type { PlayerConnectionState, PlayerErrorMessage, PlayerStatusMessage } from './player.ts'
@@ -523,16 +545,17 @@ onBeforeUnmount(() => {
 .mirror-tile {
   display: flex;
   flex-direction: column;
-  margin-bottom: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  margin-bottom: var(--spacing-gap);
   overflow: hidden;
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-xs);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &.active {
-    border-color: rgba(54, 207, 201, 0.5);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    border-color: var(--color-primary-border);
+    box-shadow: var(--shadow-md);
   }
 
   &.offline {
@@ -547,15 +570,15 @@ onBeforeUnmount(() => {
     left: 24px;
     z-index: 2000;
     margin-bottom: 0;
-    background: #0b1426;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-lg);
 
     .tile-body {
-      flex: 1;
-      min-height: 0;
       display: flex;
+      flex: 1;
       align-items: center;
       justify-content: center;
+      min-height: 0;
       background: #000;
     }
 
@@ -569,20 +592,25 @@ onBeforeUnmount(() => {
 
   .tile-header {
     display: flex;
+    gap: 10px;
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--color-border-subtle);
 
     .tile-title {
       display: flex;
+      gap: 8px;
       align-items: center;
       min-width: 0;
-      font-size: 14px;
-      font-weight: 700;
-      color: #eef4ff;
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
 
-      svg { flex-shrink: 0; width: 16px; height: 16px; margin-right: 8px; color: #36cfc9; }
+      svg {
+        flex-shrink: 0;
+        color: var(--color-muted);
+      }
     }
 
     .title-text {
@@ -592,10 +620,10 @@ onBeforeUnmount(() => {
     }
 
     .instance-tag {
-      margin-left: 6px;
-      font-size: 12px;
-      font-weight: 400;
-      color: #8aa0c3;
+      flex-shrink: 0;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-regular);
+      color: var(--color-muted);
     }
 
     .tile-tags {
@@ -609,19 +637,41 @@ onBeforeUnmount(() => {
 
   .chip {
     padding: 2px 8px;
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     line-height: 16px;
-    border-radius: 10px;
-    background: rgba(148, 163, 184, 0.16);
-    color: #cbd5e1;
+    color: var(--color-text-secondary);
+    background-color: var(--color-panel-secondary);
+    border-radius: var(--radius-pill);
   }
 
-  .chip-online { color: #36cfc9; background: rgba(54, 207, 201, 0.14); }
-  .chip-offline { color: #94a3b8; background: rgba(148, 163, 184, 0.14); }
-  .chip-warning { color: #ffa940; background: rgba(255, 169, 64, 0.14); }
-  .chip-danger { color: #ff6b6b; background: rgba(255, 107, 107, 0.14); }
-  .chip-idle { color: #8aa0c3; background: rgba(148, 163, 184, 0.12); }
-  .chip-res { font-family: Consolas, Monaco, 'Courier New', monospace; }
+  .chip-online {
+    color: var(--color-success);
+    background-color: var(--color-success-soft);
+  }
+
+  .chip-offline {
+    color: var(--color-muted);
+    background-color: var(--color-panel-secondary);
+  }
+
+  .chip-warning {
+    color: var(--color-warning);
+    background-color: var(--color-warning-soft);
+  }
+
+  .chip-danger {
+    color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+  }
+
+  .chip-idle {
+    color: var(--color-muted-strong);
+    background-color: var(--color-panel-secondary);
+  }
+
+  .chip-res {
+    font-family: var(--font-mono);
+  }
 
   .tile-body {
     position: relative;
@@ -629,7 +679,7 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     min-height: 220px;
-    background: #05080f;
+    background: #000;
   }
 
   .mirror-canvas {
@@ -645,21 +695,39 @@ onBeforeUnmount(() => {
   .tile-placeholder {
     display: flex;
     flex-direction: column;
+    gap: 4px;
     align-items: center;
     justify-content: center;
     width: 100%;
     padding: 28px 12px;
-    color: #6b7f9f;
+    color: var(--color-muted);
 
-    .placeholder-icon { width: 30px; height: 30px; margin-bottom: 8px; }
-    .placeholder-main { font-size: 14px; color: #cbd5e1; }
-    .placeholder-sub { margin: 4px 0 12px; font-size: 12px; }
+    .placeholder-icon {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 8px;
+      color: var(--color-muted);
+    }
+
+    .placeholder-main {
+      font-size: var(--font-size-base);
+      color: var(--color-text-secondary);
+    }
+
+    .placeholder-sub {
+      margin: 4px 0 12px;
+      font-size: var(--font-size-xs);
+    }
+
+    .app-button {
+      margin-top: 4px;
+    }
   }
 
   .serial-text {
-    font-family: Consolas, Monaco, 'Courier New', monospace;
-    color: #7cc7ff;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
   }
 
   .video-mask {
@@ -674,17 +742,34 @@ onBeforeUnmount(() => {
     justify-content: center;
     padding: 16px;
     text-align: center;
-    background: rgba(5, 8, 15, 0.68);
-    color: #cbd5e1;
+    color: var(--color-text-secondary);
+    background: rgba(5, 8, 15, 0.72);
 
-    .mask-icon { width: 26px; height: 26px; margin-bottom: 10px; color: #36cfc9; }
-    .mask-text { font-size: 13px; line-height: 1.6; word-break: break-all; }
+    .mask-icon {
+      width: 26px;
+      height: 26px;
+      margin-bottom: 10px;
+      color: var(--color-primary);
+    }
+
+    .mask-text {
+      font-size: var(--font-size-sm);
+      line-height: var(--line-height-base);
+      word-break: break-all;
+    }
   }
 
   .error-mask {
     background: rgba(20, 8, 8, 0.78);
-    .mask-icon { color: #ff6b6b; }
-    .mask-text { margin-bottom: 12px; color: #ffb4b4; }
+
+    .mask-icon {
+      color: var(--color-danger);
+    }
+
+    .mask-text {
+      margin-bottom: 12px;
+      color: var(--color-danger);
+    }
   }
 
   .spin {
@@ -697,8 +782,8 @@ onBeforeUnmount(() => {
     bottom: 0;
     left: 0;
     display: flex;
-    align-items: center;
     gap: 6px;
+    align-items: center;
     padding: 8px 12px;
     background: linear-gradient(180deg, rgba(5, 8, 15, 0) 0%, rgba(5, 8, 15, 0.85) 100%);
 
@@ -709,16 +794,26 @@ onBeforeUnmount(() => {
       width: 30px;
       height: 30px;
       padding: 0;
-      color: #d6e1f5;
+      color: var(--color-text);
+      cursor: pointer;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      cursor: pointer;
+      border-radius: var(--radius-xs);
       transition: background 0.2s ease;
 
-      svg { width: 16px; height: 16px; }
-      &:hover { background: rgba(54, 207, 201, 0.28); }
-      &:disabled { opacity: 0.4; cursor: not-allowed; }
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &:hover {
+        background: var(--color-primary-soft);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
     }
 
     .ctrl-divider {
@@ -729,36 +824,48 @@ onBeforeUnmount(() => {
     }
 
     .ctrl-tip {
-      font-size: 12px;
-      color: #cbd5e1;
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
     }
   }
 
   .tile-footer {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
     padding: 8px 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--color-border-subtle);
 
     .footer-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-
-      :deep(.el-button) { margin-left: 0; }
     }
   }
 
   .text-dialog-tip {
     margin-top: 8px;
-    font-size: 12px;
-    color: #8aa0c3;
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
   }
 }
 
 @keyframes mirror-rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .mirror-tile .tile-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 </style>

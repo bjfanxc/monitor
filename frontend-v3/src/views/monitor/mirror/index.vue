@@ -1,5 +1,15 @@
 <template>
-  <div class="monitor-mirror-page">
+  <div class="page-container monitor-mirror-page">
+    <AppPageHeader
+      eyebrow="MONITOR"
+      title="实时投屏"
+      description="实时查看并操作 MuMu 模拟器画面，支持多窗口 / 单窗口切换与触控输入。"
+    >
+      <template #extra>
+        <span v-if="lastRefreshTime" class="refresh-tip">最近刷新：{{ lastRefreshTime }}</span>
+      </template>
+    </AppPageHeader>
+
     <el-alert
       v-if="!webCodecsSupported"
       title="当前浏览器不支持 WebCodecs API，无法播放实时视频，请使用 Chrome 或 Edge 最新版本"
@@ -9,102 +19,108 @@
       class="support-alert"
     />
 
-    <el-row :gutter="16" class="stat-row">
+    <el-row :gutter="16" class="overview-row">
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-total">
-          <div class="stat-icon"><Cpu /></div>
-          <div class="stat-meta">
-            <div class="stat-label">设备总数</div>
-            <div class="stat-value">{{ stats.total }}</div>
+        <AppCard hoverable class="overview-card stat-total">
+          <div class="overview-label">
+            <Cpu :size="14" />
+            <span>设备总数</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.total }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-online">
-          <div class="stat-icon"><CircleCheck /></div>
-          <div class="stat-meta">
-            <div class="stat-label">在线设备</div>
-            <div class="stat-value">{{ stats.online }}</div>
+        <AppCard hoverable class="overview-card stat-online">
+          <div class="overview-label">
+            <CircleCheck :size="14" />
+            <span>在线设备</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.online }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-mirroring">
-          <div class="stat-icon"><Video /></div>
-          <div class="stat-meta">
-            <div class="stat-label">投屏中</div>
-            <div class="stat-value">{{ stats.mirroring }}</div>
+        <AppCard hoverable class="overview-card stat-mirroring">
+          <div class="overview-label">
+            <Video :size="14" />
+            <span>投屏中</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.mirroring }}</div>
+        </AppCard>
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <div class="stat-card stat-idle">
-          <div class="stat-icon"><Monitor /></div>
-          <div class="stat-meta">
-            <div class="stat-label">未投屏</div>
-            <div class="stat-value">{{ stats.idle }}</div>
+        <AppCard hoverable class="overview-card stat-idle">
+          <div class="overview-label">
+            <Monitor :size="14" />
+            <span>未投屏</span>
           </div>
-        </div>
+          <div class="overview-value">{{ stats.idle }}</div>
+        </AppCard>
       </el-col>
     </el-row>
 
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <el-radio-group v-model="viewMode" size="small">
-          <el-radio-button value="multi">多窗口</el-radio-button>
-          <el-radio-button value="single">单窗口</el-radio-button>
-        </el-radio-group>
-        <el-select
-          v-if="viewMode === 'single'"
-          v-model="singleSerial"
-          size="small"
-          class="single-select"
-          popper-class="device-dark-popper"
-          placeholder="选择设备"
-          @change="handleSingleChange"
-        >
-          <el-option
-            v-for="item in deviceList"
-            :key="item.serial"
-            :label="(item.model || item.instanceName || item.serial) + (item.online ? '' : '（离线）')"
-            :value="item.serial"
+    <AppCard class="mirror-toolbar-card" padding="sm">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <el-radio-group v-model="viewMode">
+            <el-radio-button value="multi">多窗口</el-radio-button>
+            <el-radio-button value="single">单窗口</el-radio-button>
+          </el-radio-group>
+          <el-select
+            v-if="viewMode === 'single'"
+            v-model="singleSerial"
+            class="single-select"
+            placeholder="选择设备"
+            @change="handleSingleChange"
+          >
+            <el-option
+              v-for="item in deviceList"
+              :key="item.serial"
+              :label="(item.model || item.instanceName || item.serial) + (item.online ? '' : '（离线）')"
+              :value="item.serial"
+            />
+          </el-select>
+          <el-input
+            v-model="keyword"
+            class="filter-input"
+            placeholder="按型号或 serial 过滤"
+            :prefix-icon="Search"
+            clearable
           />
-        </el-select>
-        <el-input
-          v-model="keyword"
-          size="small"
-          class="filter-input"
-          placeholder="按型号或 serial 过滤"
-          :prefix-icon="Search"
-          clearable
-        />
-        <span class="online-label">仅在线</span>
-        <el-switch v-model="onlineOnly" style="--el-switch-on-color: #36cfc9" />
+          <span class="online-label">仅在线</span>
+          <el-switch v-model="onlineOnly" />
+        </div>
+        <div class="toolbar-right">
+          <AppButton v-if="hiddenCount > 0" variant="secondary" size="sm" @click="restoreHidden">
+            <template #icon><Eye :size="14" /></template>
+            恢复已关闭窗口
+          </AppButton>
+          <AppButton
+            v-hasPermi="['monitor:device:control']"
+            variant="primary"
+            size="sm"
+            :loading="startAllLoading"
+            @click="handleStartAll"
+          >
+            <template #icon><Play :size="14" /></template>
+            全部开始
+          </AppButton>
+          <AppButton
+            v-hasPermi="['monitor:device:control']"
+            variant="outline"
+            size="sm"
+            :loading="stopAllLoading"
+            @click="handleStopAll"
+          >
+            <template #icon><CirclePause :size="14" /></template>
+            全部停止
+          </AppButton>
+          <AppButton variant="secondary" size="sm" :loading="loading" @click="loadDevices(false)">
+            <template #icon><RefreshCw :size="14" /></template>
+            刷新
+          </AppButton>
+        </div>
       </div>
-      <div class="toolbar-right">
-        <span v-if="lastRefreshTime" class="refresh-tip">最近刷新：{{ lastRefreshTime }}</span>
-        <el-button v-if="hiddenCount > 0" size="small" :icon="Eye" @click="restoreHidden">恢复已关闭窗口</el-button>
-        <el-button
-          v-hasPermi="['monitor:device:control']"
-          type="primary"
-          plain
-          size="small"
-          :icon="Play"
-          :loading="startAllLoading"
-          @click="handleStartAll"
-        >全部开始</el-button>
-        <el-button
-          v-hasPermi="['monitor:device:control']"
-          type="danger"
-          plain
-          size="small"
-          :icon="CirclePause"
-          :loading="stopAllLoading"
-          @click="handleStopAll"
-        >全部停止</el-button>
-        <el-button type="primary" plain size="small" :icon="RefreshCw" :loading="loading" @click="loadDevices(false)">刷新</el-button>
-      </div>
-    </div>
+    </AppCard>
 
     <div v-loading="loading" class="mirror-grid-wrap">
       <el-empty v-if="!loading && visibleDevices.length === 0" description="暂无可投屏设备" />
@@ -141,6 +157,9 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { vLoading } from 'element-plus'
 import { CircleCheck, CirclePause, Cpu, Eye, Monitor, Play, RefreshCw, Search, Video } from 'lucide-vue-next'
+import AppButton from '@/components/app/AppButton.vue'
+import AppCard from '@/components/app/AppCard.vue'
+import AppPageHeader from '@/components/app/AppPageHeader.vue'
 import modal from '@/utils/modal'
 import MirrorTile from './MirrorTile.vue'
 import { isWebCodecsSupported } from './player.ts'
@@ -431,92 +450,82 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .monitor-mirror-page {
-  min-height: calc(100vh - 84px);
-  padding: 16px;
-  background: linear-gradient(160deg, #0b1426 0%, #101c33 55%, #0c1527 100%);
-  border-radius: 8px;
-  color: #d6e1f5;
-
-  .support-alert {
-    margin-bottom: 16px;
+  .refresh-tip {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
   }
 
-  .stat-row { margin-bottom: 16px; }
+  .support-alert {
+    margin-bottom: var(--spacing-gap);
+  }
 
-  .stat-card {
-    display: flex;
-    align-items: center;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+  .overview-row {
+    margin-bottom: var(--spacing-gap);
+  }
 
-    &:hover {
-      transform: translateY(-2px);
-      border-color: rgba(54, 207, 201, 0.5);
-    }
+  .overview-card {
+    margin-bottom: var(--spacing-gap);
 
-    .stat-icon {
+    .overview-label {
       display: flex;
+      gap: 6px;
       align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      margin-right: 14px;
-      border-radius: 10px;
-
-      svg { width: 24px; height: 24px; }
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
     }
 
-    .stat-label { font-size: 13px; color: #8aa0c3; }
-    .stat-value { margin-top: 4px; font-size: 28px; font-weight: 700; line-height: 1; }
+    .overview-value {
+      margin-top: 8px;
+      font-size: var(--font-size-3xl);
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.1;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+    }
 
-    &.stat-total .stat-icon { color: #409eff; background: rgba(64, 158, 255, 0.14); }
-    &.stat-online .stat-icon { color: #36cfc9; background: rgba(54, 207, 201, 0.14); }
-    &.stat-online .stat-value { color: #36cfc9; }
-    &.stat-mirroring .stat-icon { color: #9254de; background: rgba(146, 84, 222, 0.16); }
-    &.stat-mirroring .stat-value { color: #b37feb; }
-    &.stat-idle .stat-icon { color: #ffa940; background: rgba(255, 169, 64, 0.14); }
-    &.stat-idle .stat-value { color: #ffa940; }
+    &.stat-online .overview-value {
+      color: var(--color-success);
+    }
+
+    &.stat-mirroring .overview-value {
+      color: var(--color-primary);
+    }
+
+    &.stat-idle .overview-value {
+      color: var(--color-muted-strong);
+    }
+  }
+
+  .mirror-toolbar-card {
+    margin-bottom: var(--spacing-gap);
   }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
 
     .toolbar-left,
     .toolbar-right {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
     }
 
-    .single-select { width: 220px; }
-    .filter-input { width: 200px; }
-    .online-label { font-size: 13px; color: #8aa0c3; }
-    .refresh-tip { font-size: 12px; color: #6b7f9f; }
-
-    :deep(.el-input__inner) {
-      color: #d6e1f5;
-      background-color: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.12);
+    .single-select {
+      width: 220px;
     }
-    :deep(.el-input__inner::placeholder) { color: #6b7f9f; }
-    :deep(.el-input__icon),
-    :deep(.el-input__prefix) { color: #8aa0c3; }
-    :deep(.el-select__wrapper) {
-      background-color: rgba(255, 255, 255, 0.06);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+
+    .filter-input {
+      width: 200px;
+    }
+
+    .online-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
     }
   }
 
@@ -524,18 +533,18 @@ onBeforeUnmount(() => {
     min-height: 240px;
   }
 }
-</style>
 
-<style lang="scss">
-/* 弹窗挂载在 body 下，与设备管理页保持一致，避免直接进入投屏页时样式缺失 */
-.device-dark-dialog {
-  background: #101c33 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+@media (max-width: 768px) {
+  .monitor-mirror-page .toolbar {
+    .toolbar-left,
+    .toolbar-right {
+      width: 100%;
+    }
 
-  .el-dialog__header { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-  .el-dialog__title { color: #eef4ff; }
-  .el-dialog__headerbtn .el-dialog__close { color: #8aa0c3; }
-  .el-dialog__body { color: #d6e1f5; }
+    .single-select,
+    .filter-input {
+      width: 100%;
+    }
+  }
 }
 </style>

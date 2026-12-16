@@ -101,53 +101,53 @@ CREATE TABLE IF NOT EXISTS gcp_project_item (
 
 -- 菜单初始化（目录 + 2个功能页面 + 按钮权限）
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2300, 'GCP管理', 0, 3, 'gcp', NULL, '', '', 1, 0, 'M', '0', '0', '', 'international', 'admin', NOW(), '', NULL, 'Google Cloud 批量开通管理目录'
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2300);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2310, '企业主体与结算单', 2300, 1, 'subject', 'monitor/gcp/subject/index', '', '', 1, 0, 'C', '0', '0', 'monitor:gcp:subject:list', 'peoples', 'admin', NOW(), '', NULL, 'GCP企业主体与结算单管理'
+SELECT 2310, 'GCP管理', 0, 3, 'gcp', NULL, '', '', 1, 0, 'M', '0', '0', '', 'international', 'admin', NOW(), '', NULL, 'Google Cloud 批量开通管理目录'
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2310);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2311, '主体查询', 2310, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:query', '#', 'admin', NOW(), '', NULL, ''
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2311);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2312, '主体新增', 2310, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:add', '#', 'admin', NOW(), '', NULL, ''
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2312);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2313, '主体修改', 2310, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:edit', '#', 'admin', NOW(), '', NULL, ''
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2313);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2314, '主体删除', 2310, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:remove', '#', 'admin', NOW(), '', NULL, ''
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2314);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2315, '结算单同步与策略豁免', 2310, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:sync', '#', 'admin', NOW(), '', NULL, ''
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2315);
-
-INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2320, '批量开通与JSON', 2300, 2, 'task', 'monitor/gcp/task/index', '', '', 1, 0, 'C', '0', '0', 'monitor:gcp:task:list', 'code', 'admin', NOW(), '', NULL, 'GCP批量开通任务与JSON导出'
+SELECT 2320, '企业主体与结算单', 2310, 1, 'subject', 'monitor/gcp/subject/index', '', '', 1, 0, 'C', '0', '0', 'monitor:gcp:subject:list', 'peoples', 'admin', NOW(), '', NULL, 'GCP企业主体与结算单管理'
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2320);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2321, '任务查询', 2320, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:query', '#', 'admin', NOW(), '', NULL, ''
+SELECT 2321, '主体查询', 2320, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:query', '#', 'admin', NOW(), '', NULL, ''
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2321);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2322, '发起批量开通', 2320, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:add', '#', 'admin', NOW(), '', NULL, ''
+SELECT 2322, '主体新增', 2320, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:add', '#', 'admin', NOW(), '', NULL, ''
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2322);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2323, '重试与验收', 2320, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:retry', '#', 'admin', NOW(), '', NULL, ''
+SELECT 2323, '主体修改', 2320, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:edit', '#', 'admin', NOW(), '', NULL, ''
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2323);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2324, '导出JSON凭据', 2320, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:export', '#', 'admin', NOW(), '', NULL, ''
+SELECT 2324, '主体删除', 2320, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:remove', '#', 'admin', NOW(), '', NULL, ''
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2324);
 
 INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-SELECT 2325, '任务删除', 2320, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:remove', '#', 'admin', NOW(), '', NULL, ''
+SELECT 2325, '结算单同步与策略豁免', 2320, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:subject:sync', '#', 'admin', NOW(), '', NULL, ''
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2325);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2330, '批量开通与JSON', 2310, 2, 'task', 'monitor/gcp/task/index', '', '', 1, 0, 'C', '0', '0', 'monitor:gcp:task:list', 'code', 'admin', NOW(), '', NULL, 'GCP批量开通任务与JSON导出'
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2330);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2331, '任务查询', 2330, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:query', '#', 'admin', NOW(), '', NULL, ''
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2331);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2332, '发起批量开通', 2330, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:add', '#', 'admin', NOW(), '', NULL, ''
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2332);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2333, '重试与验收', 2330, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:retry', '#', 'admin', NOW(), '', NULL, ''
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2333);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2334, '导出JSON凭据', 2330, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:export', '#', 'admin', NOW(), '', NULL, ''
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2334);
+
+INSERT INTO sys_menu(menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+SELECT 2335, '任务删除', 2330, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:gcp:task:remove', '#', 'admin', NOW(), '', NULL, ''
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE menu_id = 2335);

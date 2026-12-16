@@ -242,6 +242,7 @@ onMounted(() => {
   flex-shrink: 0;
   width: 120px;
   height: 40px;
+  padding: 0;
   overflow: hidden;
   color: var(--color-muted);
   cursor: pointer;
@@ -256,9 +257,11 @@ onMounted(() => {
 }
 
 .captcha-img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.06);
 }
 
 @media (max-width: 860px) {
