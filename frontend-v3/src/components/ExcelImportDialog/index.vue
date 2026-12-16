@@ -53,7 +53,9 @@ const isUploading = ref(false)
 const fileList = ref<UploadUserFile[]>([])
 let currentFile: UploadFile | null = null
 
-const uploadUrl = computed(() => baseUrl + props.action)
+const uploadUrl = computed(
+  () => `${baseUrl}${props.action}?updateSupport=${updateSupport.value ? 1 : 0}`
+)
 const headers = computed(() => ({
   Authorization: 'Bearer ' + (getToken() ?? ''),
 }))

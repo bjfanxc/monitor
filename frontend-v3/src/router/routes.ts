@@ -37,6 +37,11 @@ export const constantRoutes: AppRouteRecord[] = [
     hidden: true,
   },
   {
+    path: '/register',
+    component: () => import('@/views/register.vue'),
+    hidden: true,
+  },
+  {
     path: '/404',
     component: () => import('@/views/error/404.vue'),
     hidden: true,
@@ -45,6 +50,12 @@ export const constantRoutes: AppRouteRecord[] = [
     path: '/401',
     component: () => import('@/views/error/401.vue'),
     hidden: true,
+  },
+  {
+    path: '/lock',
+    component: () => import('@/views/lock.vue'),
+    hidden: true,
+    meta: { title: '锁定屏幕' },
   },
   {
     path: '/index',
@@ -61,6 +72,20 @@ export const constantRoutes: AppRouteRecord[] = [
         component: () => import('@/views/dashboard/index.vue'),
         name: 'Dashboard',
         meta: { title: '首页', icon: 'dashboard', affix: true },
+      },
+    ],
+  },
+  {
+    path: '/user',
+    component: Layout,
+    hidden: true,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'profile',
+        component: () => import('@/views/system/user/profile/index.vue'),
+        name: 'Profile',
+        meta: { title: '个人中心', icon: 'user' },
       },
     ],
   },

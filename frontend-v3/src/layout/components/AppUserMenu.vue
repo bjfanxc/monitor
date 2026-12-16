@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { House, LogOut } from 'lucide-vue-next'
+import { House, Lock, LogOut, UserRound } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import { useTagsViewStore } from '@/stores/tagsView'
+import { useLockStore } from '@/stores/lock'
 import AppDropdown, { type AppDropdownItem } from '@/components/app/AppDropdown.vue'
 
 defineOptions({ name: 'AppUserMenu' })
@@ -14,6 +15,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
 const tagsViewStore = useTagsViewStore()
+const lockStore = useLockStore()
 
 const loggingOut = ref(false)
 
@@ -27,6 +29,16 @@ const roleLabel = computed(() => {
 })
 
 const items = computed<AppDropdownItem[]>(() => [
+  {
+    key: 'profile',
+    label: '个人中心',
+    icon: UserRound,
+  },
+  {
+    key: 'lock',
+    label: '锁定屏幕',
+    icon: Lock,
+  },
   {
     key: 'home',
     label: '返回首页',
@@ -47,6 +59,17 @@ const items = computed<AppDropdownItem[]>(() => [
 ])
 
 async function handleSelect(key: string): Promise<void> {
+  if (key === 'profile') {
+    if (router.currentRoute.value.path !== '/user/profile') {
+      await router.push('/user/profile')
+    }
+    return
+  }
+  if (key === 'lock') {
+    lockStore.lockScreen(router.currentRoute.value.fullPath)
+    await router.push('/lock')
+    return
+  }
   if (key === 'home') {
     if (router.currentRoute.value.path !== '/dashboard') {
       await router.push('/dashboard')

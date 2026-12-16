@@ -258,7 +258,7 @@ onMounted(initState)
               <el-dropdown-item v-for="entry in columnEntries" :key="entry.key">
                 <el-checkbox
                   :model-value="entry.column.visible"
-                  @change="(val) => checkboxChange(Boolean(val), entry.index)"
+                  @change="(val: string | number | boolean) => checkboxChange(Boolean(val), entry.index)"
                 >
                   {{ entry.column.label }}
                 </el-checkbox>

@@ -4,6 +4,8 @@ import type { DictRawData } from '@/types/dict'
 
 export interface DictDataResponse extends ApiResponse {
   data?: DictRawData[]
+  rows?: DictRawData[]
+  total?: number
 }
 
 // 查询字典数据列表
@@ -16,8 +18,10 @@ export function listData(query: Record<string, unknown>): Promise<DictDataRespon
 }
 
 // 查询字典数据详细
-export function getData(dictCode: number | string): Promise<DictDataResponse> {
-  return request<DictDataResponse>({
+export function getData(
+  dictCode: number | string | Array<number | string>
+): Promise<ApiResponse<DictRawData>> {
+  return request<ApiResponse<DictRawData>>({
     url: '/system/dict/data/' + dictCode,
     method: 'get',
   })
@@ -50,7 +54,9 @@ export function updateData(data: DictRawData): Promise<ApiResponse> {
 }
 
 // 删除字典数据
-export function delData(dictCode: number | string): Promise<ApiResponse> {
+export function delData(
+  dictCode: number | string | Array<number | string>
+): Promise<ApiResponse> {
   return request<ApiResponse>({
     url: '/system/dict/data/' + dictCode,
     method: 'delete',

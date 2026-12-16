@@ -4,6 +4,7 @@ import { pinia } from '@/stores'
 import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 import { useSettingsStore } from '@/stores/settings'
+import { useLockStore } from '@/stores/lock'
 import { getToken } from '@/utils/auth'
 import { isPathMatch } from '@/utils/validate'
 import { isRelogin } from '@/utils/request'
@@ -27,6 +28,7 @@ router.beforeEach(async (to) => {
   const userStore = useUserStore(pinia)
   const permissionStore = usePermissionStore(pinia)
   const settingsStore = useSettingsStore(pinia)
+  const lockStore = useLockStore(pinia)
   const token = getToken()
 
   if (token) {
@@ -39,6 +41,14 @@ router.beforeEach(async (to) => {
     }
     if (isWhiteList(to.path)) {
       return true
+    }
+    if (lockStore.isLock && to.path !== '/lock') {
+      progress.done()
+      return { path: '/lock' }
+    }
+    if (!lockStore.isLock && to.path === '/lock') {
+      progress.done()
+      return { path: '/' }
     }
     if (userStore.roles.length === 0) {
       isRelogin.show = true
