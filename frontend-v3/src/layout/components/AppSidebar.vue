@@ -58,12 +58,14 @@ function handleSelect(index: string): void {
     aria-label="主导航"
   >
     <div v-if="settingsStore.sidebarLogo" class="app-sidebar__brand">
-      <span class="app-sidebar__mark" aria-hidden="true">
-        <ShieldCheck :size="18" />
-      </span>
-      <span v-if="!isCollapsed" class="app-sidebar__title ds-truncate">
-        {{ appTitle }}
-      </span>
+      <div class="app-sidebar__brand-pill">
+        <span class="app-sidebar__mark" aria-hidden="true">
+          <ShieldCheck :size="16" />
+        </span>
+        <span v-if="!isCollapsed" class="app-sidebar__title ds-truncate">
+          {{ appTitle }}
+        </span>
+      </div>
     </div>
 
     <el-scrollbar class="app-sidebar__scroll">
@@ -118,15 +120,26 @@ function handleSelect(index: string): void {
 .app-sidebar__brand {
   display: flex;
   flex-shrink: 0;
-  gap: 10px;
   align-items: center;
   height: $header-height;
-  padding: 0 14px;
+  padding: 0 10px;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-sidebar-border);
 }
 
-.app-sidebar.is-collapsed .app-sidebar__brand {
+.app-sidebar__brand-pill {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  overflow: hidden;
+  background-color: var(--color-sidebar-hover);
+  border: 1px solid var(--color-sidebar-border);
+  border-radius: var(--radius-md);
+}
+
+.app-sidebar.is-collapsed .app-sidebar__brand-pill {
   justify-content: center;
   padding: 0;
 }
@@ -136,16 +149,16 @@ function handleSelect(index: string): void {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-sm);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .app-sidebar__title {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-sidebar-text-active);
   letter-spacing: 0.01em;
@@ -157,7 +170,10 @@ function handleSelect(index: string): void {
 }
 
 .app-sidebar__menu {
-  padding: 8px 0;
+  --el-menu-base-level-padding: 10px;
+  --el-menu-level-padding: 14px;
+  --el-menu-icon-width: 16px;
+  padding: 4px 0 12px;
   border-right: none;
 }
 
@@ -174,15 +190,86 @@ function handleSelect(index: string): void {
 
 .app-sidebar__menu :deep(.el-menu-item),
 .app-sidebar__menu :deep(.el-sub-menu__title) {
-  height: 40px;
-  line-height: 40px;
+  height: 36px;
+  line-height: 36px;
+  margin: 2px 10px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-sidebar-text);
+  letter-spacing: 0.005em;
   border-radius: var(--radius-sm);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.app-sidebar__menu :deep(.el-menu-item:hover),
+.app-sidebar__menu :deep(.el-sub-menu__title:hover) {
+  color: var(--color-sidebar-text-active);
+  background-color: var(--color-sidebar-hover);
+}
+
+.app-sidebar__menu :deep(.el-menu-item.is-active) {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-sidebar-text-active);
+  background-color: var(--color-sidebar-active);
+}
+
+.app-sidebar__menu :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
+  color: var(--color-sidebar-text-active);
 }
 
 .app-sidebar__menu :deep(.el-menu-item .el-icon),
 .app-sidebar__menu :deep(.el-sub-menu__title .el-icon) {
-  width: 18px;
-  margin-right: 8px;
+  flex-shrink: 0;
+  width: 16px;
+  margin-right: 10px;
+  font-size: 16px;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.app-sidebar__menu :deep(.el-menu-item.is-active .el-icon),
+.app-sidebar__menu :deep(.el-menu-item:hover .el-icon),
+.app-sidebar__menu :deep(.el-sub-menu__title:hover .el-icon) {
+  opacity: 1;
+}
+
+.app-sidebar__menu :deep(.el-sub-menu__icon-arrow) {
+  font-size: 12px;
+  color: currentColor;
+  opacity: 0.55;
+}
+
+.app-sidebar__menu :deep(.el-menu--inline) {
+  background-color: transparent;
+}
+
+.app-sidebar:not(.is-collapsed) .app-sidebar__menu :deep(.el-menu-item > span),
+.app-sidebar:not(.is-collapsed) .app-sidebar__menu :deep(.el-sub-menu__title > span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-sidebar.is-collapsed .app-sidebar__brand {
+  padding: 0 10px;
+}
+
+.app-sidebar.is-collapsed .app-sidebar__menu {
+  width: 100%;
+}
+
+.app-sidebar.is-collapsed .app-sidebar__menu :deep(.el-menu-item),
+.app-sidebar.is-collapsed .app-sidebar__menu :deep(.el-sub-menu__title) {
+  width: auto;
+  margin: 2px 10px;
+}
+
+.app-sidebar.is-collapsed .app-sidebar__menu :deep(.el-menu-tooltip__trigger) {
+  justify-content: center;
+  width: 100%;
+  padding: 0;
 }
 
 .app-sidebar.is-collapsed .app-sidebar__menu :deep(.el-menu-item .el-icon),

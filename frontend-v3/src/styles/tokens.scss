@@ -7,28 +7,30 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* 背景与表面 */
-  --color-bg: #20212a;
-  --color-bg-subtle: #1b1c24;
-  --color-panel: #292b36;
-  --color-panel-secondary: #30323e;
-  --color-panel-hover: #363946;
-  --color-border: #3b3e4b;
-  --color-border-strong: #4a4e5e;
-  --color-border-subtle: #323541;
+  /* 背景与表面（近黑底色，低对比层级） */
+  --color-bg: #0d0f14;
+  --color-bg-subtle: #0a0c11;
+  --color-panel: #14171f;
+  --color-panel-secondary: #1a1e28;
+  --color-panel-hover: #1f2430;
+  --color-border: #232834;
+  --color-border-strong: #333a4a;
+  --color-border-subtle: #1c2029;
 
   /* 文字 */
-  --color-text: #f2f3f7;
-  --color-text-secondary: #c7cad7;
-  --color-muted: #9296a8;
-  --color-muted-strong: #aeb2c3;
+  --color-text: #f3f4f8;
+  --color-text-secondary: #b9bfce;
+  --color-muted: #7e8598;
+  --color-muted-strong: #9da4b6;
 
   /* 强调色 */
-  --color-primary: #8b5cf6;
-  --color-primary-hover: #9d7bf8;
-  --color-primary-active: #7c4ee0;
-  --color-primary-soft: rgba(139, 92, 246, 0.14);
-  --color-primary-border: rgba(139, 92, 246, 0.4);
+  --color-primary: #9b6cff;
+  --color-primary-hover: #b08cff;
+  --color-primary-active: #8552f0;
+  --color-primary-soft: rgba(155, 108, 255, 0.14);
+  --color-primary-border: rgba(155, 108, 255, 0.42);
+  --color-primary-glow: rgba(155, 108, 255, 0.32);
+  --gradient-primary: linear-gradient(135deg, #9b6cff 0%, #6f5bff 100%);
   --color-on-primary: #ffffff;
 
   --color-success: #34d399;
@@ -52,21 +54,21 @@
   --color-on-danger: #220b0d;
 
   /* 交互与遮罩 */
-  --color-overlay: rgba(9, 10, 16, 0.72);
-  --color-loading-mask: rgba(32, 33, 42, 0.72);
-  --color-focus-ring: rgba(139, 92, 246, 0.38);
-  --color-selection: rgba(139, 92, 246, 0.32);
-  --color-scrollbar-thumb: #454857;
-  --color-scrollbar-thumb-hover: #5a5e70;
+  --color-overlay: rgba(4, 5, 8, 0.78);
+  --color-loading-mask: rgba(13, 15, 20, 0.72);
+  --color-focus-ring: rgba(155, 108, 255, 0.42);
+  --color-selection: rgba(155, 108, 255, 0.32);
+  --color-scrollbar-thumb: #2a2f3c;
+  --color-scrollbar-thumb-hover: #3c4354;
 
-  /* 布局外壳 */
-  --color-sidebar: #1b1c24;
-  --color-sidebar-border: #2f3240;
-  --color-sidebar-text: #a6abbe;
-  --color-sidebar-text-active: #f2f3f7;
-  --color-sidebar-hover: #262833;
-  --color-sidebar-active: rgba(139, 92, 246, 0.16);
-  --color-header: #23242e;
+  /* 布局外壳（中性炭灰侧栏，选中态为低对比胶囊） */
+  --color-sidebar: #12141a;
+  --color-sidebar-border: #1e212a;
+  --color-sidebar-text: #8f95a6;
+  --color-sidebar-text-active: #f5f6fa;
+  --color-sidebar-hover: #191c25;
+  --color-sidebar-active: #242833;
+  --color-header: #0d0f14;
 
   /* 圆角 */
   --radius-xs: 6px;
@@ -121,12 +123,12 @@
 
   /* 阴影（低对比度，避免大面积阴影） */
   --shadow-none: none;
-  --shadow-xs: 0 1px 2px rgba(9, 10, 16, 0.2);
-  --shadow-sm: 0 1px 3px rgba(9, 10, 16, 0.26);
-  --shadow-md: 0 8px 24px rgba(9, 10, 16, 0.34);
-  --shadow-lg: 0 16px 40px rgba(9, 10, 16, 0.42);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
   --shadow-focus: 0 0 0 3px var(--color-focus-ring);
-  --shadow-primary: 0 4px 14px rgba(139, 92, 246, 0.22);
+  --shadow-primary: 0 8px 24px rgba(155, 108, 255, 0.28);
 
   /* 动效与层级 */
   --transition-fast: 150ms ease;
@@ -160,6 +162,8 @@
   --color-primary-active: #6d28d9;
   --color-primary-soft: rgba(124, 58, 237, 0.1);
   --color-primary-border: rgba(124, 58, 237, 0.32);
+  --color-primary-glow: rgba(124, 58, 237, 0.18);
+  --gradient-primary: linear-gradient(135deg, #7c3aed 0%, #5b5bf0 100%);
   --color-on-primary: #ffffff;
 
   --color-success: #10b981;
@@ -190,11 +194,11 @@
   --color-scrollbar-thumb-hover: #aeb4c4;
 
   --color-sidebar: #ffffff;
-  --color-sidebar-border: #e2e5ee;
-  --color-sidebar-text: #4b5065;
-  --color-sidebar-text-active: #1c1f2c;
-  --color-sidebar-hover: #f0f2f7;
-  --color-sidebar-active: rgba(124, 58, 237, 0.1);
+  --color-sidebar-border: #e6e8ef;
+  --color-sidebar-text: #5c6175;
+  --color-sidebar-text-active: #16181f;
+  --color-sidebar-hover: #f4f5f9;
+  --color-sidebar-active: #eceef5;
   --color-header: #ffffff;
 
   --shadow-xs: 0 1px 2px rgba(15, 17, 26, 0.06);
