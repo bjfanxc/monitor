@@ -169,20 +169,6 @@ export const dynamicRoutes: AppRouteRecord[] = [
       },
     ],
   },
-  {
-    path: '/tool/gen-edit',
-    component: 'Layout',
-    hidden: true,
-    permissions: ['tool:gen:edit'],
-    children: [
-      {
-        path: 'index/:tableId(\\d+)',
-        component: 'tool/gen/editTable',
-        name: 'GenEdit',
-        meta: { title: '修改生成配置', activeMenu: '/tool/gen' },
-      },
-    ],
-  },
 ]
 
 export type RouterModule = RouteRecordRaw
