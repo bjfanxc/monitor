@@ -2,11 +2,10 @@ package com.xinrun.common.enums;
 
 /**
  * 操作状态
- * 
+ *
  *
  */
-public enum BusinessStatus
-{
+public enum BusinessStatus {
     /**
      * 成功
      */

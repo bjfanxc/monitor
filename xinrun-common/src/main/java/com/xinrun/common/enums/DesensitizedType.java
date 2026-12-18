@@ -1,14 +1,14 @@
 package com.xinrun.common.enums;
 
 import java.util.function.Function;
+
 import com.xinrun.common.utils.DesensitizedUtil;
 
 /**
  * 脱敏类型
  *
  */
-public enum DesensitizedType
-{
+public enum DesensitizedType {
     /**
      * 姓名，第2位星号替换
      */
@@ -46,13 +46,11 @@ public enum DesensitizedType
 
     private final Function<String, String> desensitizer;
 
-    DesensitizedType(Function<String, String> desensitizer)
-    {
+    DesensitizedType(Function<String, String> desensitizer) {
         this.desensitizer = desensitizer;
     }
 
-    public Function<String, String> desensitizer()
-    {
+    public Function<String, String> desensitizer() {
         return desensitizer;
     }
 }
