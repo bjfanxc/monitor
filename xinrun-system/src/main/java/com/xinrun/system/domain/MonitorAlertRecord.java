@@ -10,8 +10,7 @@ import java.util.Date;
 /**
  * monitor_alert_record
  */
-public class MonitorAlertRecord extends BaseEntity
-{
+public class MonitorAlertRecord extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -37,135 +36,112 @@ public class MonitorAlertRecord extends BaseEntity
 
     private String keyword;
 
-    public Long getId()
-    {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Long id)
-    {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public Long getAppId()
-    {
+    public Long getAppId() {
         return appId;
     }
 
-    public void setAppId(Long appId)
-    {
+    public void setAppId(Long appId) {
         this.appId = appId;
     }
 
-    public String getProductName()
-    {
+    public String getProductName() {
         return productName;
     }
 
-    public void setProductName(String productName)
-    {
+    public void setProductName(String productName) {
         this.productName = productName;
     }
 
-    public String getAppLink()
-    {
+    public String getAppLink() {
         return appLink;
     }
 
-    public void setAppLink(String appLink)
-    {
+    public void setAppLink(String appLink) {
         this.appLink = appLink;
     }
 
-    public String getStorePlatform()
-    {
+    public String getStorePlatform() {
         return storePlatform;
     }
 
-    public void setStorePlatform(String storePlatform)
-    {
+    public void setStorePlatform(String storePlatform) {
         this.storePlatform = storePlatform;
     }
 
-    public String getChannelType()
-    {
+    public String getChannelType() {
         return channelType;
     }
 
-    public void setChannelType(String channelType)
-    {
+    public void setChannelType(String channelType) {
         this.channelType = channelType;
     }
 
-    public String getAlertType()
-    {
+    public String getAlertType() {
         return alertType;
     }
 
-    public void setAlertType(String alertType)
-    {
+    public void setAlertType(String alertType) {
         this.alertType = alertType;
     }
 
-    public String getAlertMessage()
-    {
+    public String getAlertMessage() {
         return alertMessage;
     }
 
-    public void setAlertMessage(String alertMessage)
-    {
+    public void setAlertMessage(String alertMessage) {
         this.alertMessage = alertMessage;
     }
 
-    public Date getAlertTime()
-    {
+    public Date getAlertTime() {
         return alertTime;
     }
 
-    public void setAlertTime(Date alertTime)
-    {
+    public void setAlertTime(Date alertTime) {
         this.alertTime = alertTime;
     }
 
-    public String getDelFlag()
-    {
+    public String getDelFlag() {
         return delFlag;
     }
 
-    public void setDelFlag(String delFlag)
-    {
+    public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
-    public String getKeyword()
-    {
+    public String getKeyword() {
         return keyword;
     }
 
-    public void setKeyword(String keyword)
-    {
+    public void setKeyword(String keyword) {
         this.keyword = keyword;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("appId", getAppId())
-            .append("productName", getProductName())
-            .append("appLink", getAppLink())
-            .append("storePlatform", getStorePlatform())
-            .append("channelType", getChannelType())
-            .append("alertType", getAlertType())
-            .append("alertMessage", getAlertMessage())
-            .append("alertTime", getAlertTime())
-            .append("delFlag", getDelFlag())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("remark", getRemark())
-            .toString();
+                .append("id", getId())
+                .append("appId", getAppId())
+                .append("productName", getProductName())
+                .append("appLink", getAppLink())
+                .append("storePlatform", getStorePlatform())
+                .append("channelType", getChannelType())
+                .append("alertType", getAlertType())
+                .append("alertMessage", getAlertMessage())
+                .append("alertTime", getAlertTime())
+                .append("delFlag", getDelFlag())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("remark", getRemark())
+                .toString();
     }
 }

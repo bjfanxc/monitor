@@ -5,8 +5,7 @@ import java.io.Serializable;
 /**
  * App to alert-channel relation entity.
  */
-public class MonitorAppAlertChannel implements Serializable
-{
+public class MonitorAppAlertChannel implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private Long appId;
@@ -15,33 +14,27 @@ public class MonitorAppAlertChannel implements Serializable
 
     private String createBy;
 
-    public Long getAppId()
-    {
+    public Long getAppId() {
         return appId;
     }
 
-    public void setAppId(Long appId)
-    {
+    public void setAppId(Long appId) {
         this.appId = appId;
     }
 
-    public Long getChannelId()
-    {
+    public Long getChannelId() {
         return channelId;
     }
 
-    public void setChannelId(Long channelId)
-    {
+    public void setChannelId(Long channelId) {
         this.channelId = channelId;
     }
 
-    public String getCreateBy()
-    {
+    public String getCreateBy() {
         return createBy;
     }
 
-    public void setCreateBy(String createBy)
-    {
+    public void setCreateBy(String createBy) {
         this.createBy = createBy;
     }
 }

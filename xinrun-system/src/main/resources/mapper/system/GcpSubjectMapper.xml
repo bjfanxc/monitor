@@ -1,50 +1,63 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xinrun.system.mapper.GcpSubjectMapper">
 
     <resultMap id="GcpSubjectResult" type="com.xinrun.system.domain.GcpSubject">
-        <id property="id" column="id" />
-        <result property="subjectName" column="subject_name" />
-        <result property="orgId" column="org_id" />
-        <result property="folderId" column="folder_id" />
-        <result property="parentResource" column="parent_resource" />
-        <result property="masterSaEmail" column="master_sa_email" />
-        <result property="masterProjectId" column="master_project_id" />
-        <result property="masterSaJsonEnc" column="master_sa_json_enc" />
-        <result property="hasMasterSaJson" column="has_master_sa_json" />
-        <result property="orgPolicyStatus" column="org_policy_status" />
-        <result property="orgPolicyMsg" column="org_policy_msg" />
-        <result property="lastCheckTime" column="last_check_time" />
-        <result property="status" column="status" />
-        <result property="remark" column="remark" />
-        <result property="createBy" column="create_by" />
-        <result property="createTime" column="create_time" />
-        <result property="updateBy" column="update_by" />
-        <result property="updateTime" column="update_time" />
+        <id property="id" column="id"/>
+        <result property="subjectName" column="subject_name"/>
+        <result property="orgId" column="org_id"/>
+        <result property="folderId" column="folder_id"/>
+        <result property="parentResource" column="parent_resource"/>
+        <result property="masterSaEmail" column="master_sa_email"/>
+        <result property="masterProjectId" column="master_project_id"/>
+        <result property="masterSaJsonEnc" column="master_sa_json_enc"/>
+        <result property="hasMasterSaJson" column="has_master_sa_json"/>
+        <result property="orgPolicyStatus" column="org_policy_status"/>
+        <result property="orgPolicyMsg" column="org_policy_msg"/>
+        <result property="lastCheckTime" column="last_check_time"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
     </resultMap>
 
     <sql id="selectGcpSubjectColumns">
-        select id, subject_name, org_id, folder_id, parent_resource, master_sa_email,
-               master_project_id, master_sa_json_enc,
+        select id,
+               subject_name,
+               org_id,
+               folder_id,
+               parent_resource,
+               master_sa_email,
+               master_project_id,
+               master_sa_json_enc,
                (master_sa_json_enc is not null and master_sa_json_enc != '') as has_master_sa_json,
-               org_policy_status, org_policy_msg, last_check_time, status,
-               remark, create_by, create_time, update_by, update_time
+               org_policy_status,
+               org_policy_msg,
+               last_check_time,
+               status,
+               remark,
+               create_by,
+               create_time,
+               update_by,
+               update_time
         from gcp_subject
     </sql>
 
     <select id="selectGcpSubjectById" parameterType="Long" resultMap="GcpSubjectResult">
-        <include refid="selectGcpSubjectColumns" />
+        <include refid="selectGcpSubjectColumns"/>
         where id = #{id}
     </select>
 
     <select id="selectGcpSubjectList" parameterType="com.xinrun.system.domain.GcpSubject" resultMap="GcpSubjectResult">
         select id, subject_name, org_id, folder_id, parent_resource, master_sa_email,
-               master_project_id,
-               (master_sa_json_enc is not null and master_sa_json_enc != '') as has_master_sa_json,
-               org_policy_status, org_policy_msg, last_check_time, status,
-               remark, create_by, create_time, update_by, update_time
+        master_project_id,
+        (master_sa_json_enc is not null and master_sa_json_enc != '') as has_master_sa_json,
+        org_policy_status, org_policy_msg, last_check_time, status,
+        remark, create_by, create_time, update_by, update_time
         from gcp_subject
         <where>
             <if test="subjectName != null and subjectName != ''">
@@ -64,23 +77,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <select id="selectEnabledGcpSubjectOptions" resultMap="GcpSubjectResult">
-        select id, subject_name, org_id, folder_id, parent_resource, master_sa_email,
-               master_project_id, org_policy_status, status
+        select id,
+               subject_name,
+               org_id,
+               folder_id,
+               parent_resource,
+               master_sa_email,
+               master_project_id,
+               org_policy_status,
+               status
         from gcp_subject
         where status = '0'
         order by id desc
     </select>
 
-    <insert id="insertGcpSubject" parameterType="com.xinrun.system.domain.GcpSubject" useGeneratedKeys="true" keyProperty="id">
-        insert into gcp_subject(
-            subject_name, org_id, folder_id, parent_resource, master_sa_email, master_project_id,
-            master_sa_json_enc, org_policy_status, org_policy_msg, last_check_time,
-            status, remark, create_by, create_time
-        ) values (
-            #{subjectName}, #{orgId}, #{folderId}, #{parentResource}, #{masterSaEmail}, #{masterProjectId},
-            #{masterSaJsonEnc}, #{orgPolicyStatus}, #{orgPolicyMsg}, #{lastCheckTime},
-            #{status}, #{remark}, #{createBy}, sysdate()
-        )
+    <insert id="insertGcpSubject" parameterType="com.xinrun.system.domain.GcpSubject" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into gcp_subject(subject_name, org_id, folder_id, parent_resource, master_sa_email, master_project_id,
+                                master_sa_json_enc, org_policy_status, org_policy_msg, last_check_time,
+                                status, remark, create_by, create_time)
+        values (#{subjectName}, #{orgId}, #{folderId}, #{parentResource}, #{masterSaEmail}, #{masterProjectId},
+                #{masterSaJsonEnc}, #{orgPolicyStatus}, #{orgPolicyMsg}, #{lastCheckTime},
+                #{status}, #{remark}, #{createBy}, sysdate())
     </insert>
 
     <update id="updateGcpSubject" parameterType="com.xinrun.system.domain.GcpSubject">

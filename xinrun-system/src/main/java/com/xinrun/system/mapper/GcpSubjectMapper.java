@@ -1,6 +1,7 @@
 package com.xinrun.system.mapper;
 
 import com.xinrun.system.domain.GcpSubject;
+
 import java.util.List;
 
 public interface GcpSubjectMapper {

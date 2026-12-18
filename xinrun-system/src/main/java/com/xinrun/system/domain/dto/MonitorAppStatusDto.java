@@ -7,35 +7,34 @@ import jakarta.validation.constraints.NotNull;
 /**
  * 应用状态修改参数
  */
-public class MonitorAppStatusDto
-{
-    /** 应用ID */
+public class MonitorAppStatusDto {
+    /**
+     * 应用ID
+     */
     @NotNull(message = "应用ID不能为空")
     private Long id;
 
-    /** 状态：1上架 0下架 */
+    /**
+     * 状态：1上架 0下架
+     */
     @NotNull(message = "应用状态不能为空")
     @Min(value = 0, message = "应用状态只能为0或1")
     @Max(value = 1, message = "应用状态只能为0或1")
     private Integer status;
 
-    public Long getId()
-    {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Long id)
-    {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public Integer getStatus()
-    {
+    public Integer getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status)
-    {
+    public void setStatus(Integer status) {
         this.status = status;
     }
 }

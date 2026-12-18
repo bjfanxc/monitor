@@ -8,8 +8,7 @@ import java.util.List;
 /**
  * App and alert-channel relation mapper.
  */
-public interface MonitorAppAlertChannelMapper
-{
+public interface MonitorAppAlertChannelMapper {
     int deleteByAppId(Long appId);
 
     int deleteByAppIds(@Param("appIds") List<Long> appIds);

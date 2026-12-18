@@ -12,8 +12,7 @@ import java.util.Map;
 /**
  * App monitor service.
  */
-public interface IMonitorAppService
-{
+public interface IMonitorAppService {
     MonitorAppOverviewVo selectMonitorAppOverview();
 
     Map<String, Object> selectMonitorAppFormOptions();

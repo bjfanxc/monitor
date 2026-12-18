@@ -17,8 +17,7 @@ import java.util.List;
 /**
  * App monitor entity.
  */
-public class MonitorApp extends BaseEntity
-{
+public class MonitorApp extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -56,144 +55,121 @@ public class MonitorApp extends BaseEntity
      */
     private String alertChannelNames;
 
-    public Long getId()
-    {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Long id)
-    {
+    public void setId(Long id) {
         this.id = id;
     }
 
     @NotBlank(message = "产品名称不能为空")
     @Size(max = 100, message = "产品名称长度不能超过100个字符")
-    public String getProductName()
-    {
+    public String getProductName() {
         return productName;
     }
 
-    public void setProductName(String productName)
-    {
+    public void setProductName(String productName) {
         this.productName = productName;
     }
 
     @NotBlank(message = "应用链接不能为空")
     @Size(max = 512, message = "应用链接长度不能超过512个字符")
-    public String getAppLink()
-    {
+    public String getAppLink() {
         return appLink;
     }
 
-    public void setAppLink(String appLink)
-    {
+    public void setAppLink(String appLink) {
         this.appLink = appLink;
     }
 
     @NotBlank(message = "商店平台不能为空")
     @Size(max = 64, message = "商店平台长度不能超过64个字符")
-    public String getStorePlatform()
-    {
+    public String getStorePlatform() {
         return storePlatform;
     }
 
-    public void setStorePlatform(String storePlatform)
-    {
+    public void setStorePlatform(String storePlatform) {
         this.storePlatform = storePlatform;
     }
 
     @Size(max = 32, message = "渠道来源长度不能超过32个字符")
-    public String getOwnerType()
-    {
+    public String getOwnerType() {
         return ownerType;
     }
 
-    public void setOwnerType(String ownerType)
-    {
+    public void setOwnerType(String ownerType) {
         this.ownerType = ownerType;
     }
 
     @Min(value = 0, message = "应用状态只能是0或1")
     @Max(value = 1, message = "应用状态只能是0或1")
-    public Integer getStatus()
-    {
+    public Integer getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status)
-    {
+    public void setStatus(Integer status) {
         this.status = status;
     }
 
-    public Date getLastScanTime()
-    {
+    public Date getLastScanTime() {
         return lastScanTime;
     }
 
-    public void setLastScanTime(Date lastScanTime)
-    {
+    public void setLastScanTime(Date lastScanTime) {
         this.lastScanTime = lastScanTime;
     }
 
-    public String getDelFlag()
-    {
+    public String getDelFlag() {
         return delFlag;
     }
 
-    public void setDelFlag(String delFlag)
-    {
+    public void setDelFlag(String delFlag) {
         this.delFlag = delFlag;
     }
 
-    public String getKeyword()
-    {
+    public String getKeyword() {
         return keyword;
     }
 
-    public void setKeyword(String keyword)
-    {
+    public void setKeyword(String keyword) {
         this.keyword = keyword;
     }
 
-    public List<Long> getAlertChannelIds()
-    {
+    public List<Long> getAlertChannelIds() {
         return alertChannelIds;
     }
 
-    public void setAlertChannelIds(List<Long> alertChannelIds)
-    {
+    public void setAlertChannelIds(List<Long> alertChannelIds) {
         this.alertChannelIds = alertChannelIds;
     }
 
-    public String getAlertChannelNames()
-    {
+    public String getAlertChannelNames() {
         return alertChannelNames;
     }
 
-    public void setAlertChannelNames(String alertChannelNames)
-    {
+    public void setAlertChannelNames(String alertChannelNames) {
         this.alertChannelNames = alertChannelNames;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("productName", getProductName())
-            .append("appLink", getAppLink())
-            .append("storePlatform", getStorePlatform())
-            .append("ownerType", getOwnerType())
-            .append("status", getStatus())
-            .append("lastScanTime", getLastScanTime())
-            .append("delFlag", getDelFlag())
-            .append("alertChannelIds", getAlertChannelIds())
-            .append("alertChannelNames", getAlertChannelNames())
-            .append("createBy", getCreateBy())
-            .append("createTime", getCreateTime())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("remark", getRemark())
-            .toString();
+                .append("id", getId())
+                .append("productName", getProductName())
+                .append("appLink", getAppLink())
+                .append("storePlatform", getStorePlatform())
+                .append("ownerType", getOwnerType())
+                .append("status", getStatus())
+                .append("lastScanTime", getLastScanTime())
+                .append("delFlag", getDelFlag())
+                .append("alertChannelIds", getAlertChannelIds())
+                .append("alertChannelNames", getAlertChannelNames())
+                .append("createBy", getCreateBy())
+                .append("createTime", getCreateTime())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("remark", getRemark())
+                .toString();
     }
 }

@@ -27,15 +27,16 @@ import java.util.concurrent.atomic.AtomicReference;
  * 最近一次 config packet(SPS/PPS)另外保存，队列拥塞时仍可供新的消费者获取。</p>
  *
  */
-public class ScrcpyVideoSession
-{
+public class ScrcpyVideoSession {
     private static final int MAX_OUTPUT_LINES = 200;
 
     private static final long BIT_RATE_WINDOW_NANOS = TimeUnit.SECONDS.toNanos(1);
 
     private static final long STALE_RATE_NANOS = TimeUnit.SECONDS.toNanos(3);
 
-    /** 计算瞬时码率所需的最小统计窗口，避免突发流量放大结果 */
+    /**
+     * 计算瞬时码率所需的最小统计窗口，避免突发流量放大结果
+     */
     private static final long MIN_RATE_WINDOW_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
 
     private final String serial;
@@ -100,138 +101,110 @@ public class ScrcpyVideoSession
 
     private volatile byte[] latestCodecConfig;
 
-    public ScrcpyVideoSession(String serial, int queueCapacity)
-    {
+    public ScrcpyVideoSession(String serial, int queueCapacity) {
         this.serial = serial;
         this.sessionId = UUID.randomUUID().toString();
         this.startedAt = new Date();
         this.packetQueue = new LinkedBlockingQueue<>(Math.max(1, queueCapacity));
     }
 
-    public String getSerial()
-    {
+    public String getSerial() {
         return serial;
     }
 
-    public String getSessionId()
-    {
+    public String getSessionId() {
         return sessionId;
     }
 
-    public ScrcpyVideoStreamState getState()
-    {
+    public ScrcpyVideoStreamState getState() {
         return state;
     }
 
-    public void setState(ScrcpyVideoStreamState state)
-    {
+    public void setState(ScrcpyVideoStreamState state) {
         this.state = state;
     }
 
-    public boolean isManualStop()
-    {
+    public boolean isManualStop() {
         return manualStop.get();
     }
 
-    public void markManualStop()
-    {
+    public void markManualStop() {
         manualStop.set(true);
     }
 
-    public String getLastError()
-    {
+    public String getLastError() {
         return lastError;
     }
 
-    public void setLastError(String lastError)
-    {
+    public void setLastError(String lastError) {
         this.lastError = lastError;
     }
 
-    public int getReconnectAttempts()
-    {
+    public int getReconnectAttempts() {
         return reconnectAttempts;
     }
 
-    public int incrementReconnectAttempts()
-    {
+    public int incrementReconnectAttempts() {
         return ++reconnectAttempts;
     }
 
-    public void resetReconnectAttempts()
-    {
+    public void resetReconnectAttempts() {
         reconnectAttempts = 0;
     }
 
-    public void setCodec(String codec)
-    {
+    public void setCodec(String codec) {
         this.codec = codec;
     }
 
-    public void setDeviceName(String deviceName)
-    {
+    public void setDeviceName(String deviceName) {
         this.deviceName = deviceName;
     }
 
-    public String getDeviceName()
-    {
+    public String getDeviceName() {
         return deviceName;
     }
 
-    public void updateSessionSize(int width, int height)
-    {
+    public void updateSessionSize(int width, int height) {
         this.width = width;
         this.height = height;
     }
 
-    public void markConnected()
-    {
+    public void markConnected() {
         this.connectedAt = new Date();
     }
 
-    public ScrcpyVideoConnection getActiveConnection()
-    {
+    public ScrcpyVideoConnection getActiveConnection() {
         return activeConnection.get();
     }
 
-    public void setActiveConnection(ScrcpyVideoConnection connection)
-    {
+    public void setActiveConnection(ScrcpyVideoConnection connection) {
         ScrcpyVideoConnection previous = activeConnection.getAndSet(connection);
-        if (previous != null && previous != connection)
-        {
+        if (previous != null && previous != connection) {
             previous.close(1000L);
         }
     }
 
-    public ScrcpyVideoConnection clearActiveConnection(ScrcpyVideoConnection connection)
-    {
-        if (connection == null)
-        {
+    public ScrcpyVideoConnection clearActiveConnection(ScrcpyVideoConnection connection) {
+        if (connection == null) {
             return null;
         }
         return activeConnection.compareAndSet(connection, null) ? connection : null;
     }
 
-    public boolean isCurrentConnection(ScrcpyVideoConnection connection)
-    {
+    public boolean isCurrentConnection(ScrcpyVideoConnection connection) {
         return connection != null && activeConnection.get() == connection;
     }
 
     /**
      * 将原始 payload 放入固定容量队列。队列满时丢弃最旧 packet，保证生产者不会无限阻塞或占用内存。
      */
-    public void offerPacket(ScrcpyVideoPacket packet)
-    {
-        if (packet.isConfig())
-        {
-            synchronized (configLock)
-            {
+    public void offerPacket(ScrcpyVideoPacket packet) {
+        if (packet.isConfig()) {
+            synchronized (configLock) {
                 latestCodecConfig = packet.getData();
             }
             configPacketCount.incrementAndGet();
-        }
-        else
-        {
+        } else {
             Date receivedAt = packet.getReceivedAt();
             lastFrameAtMillis = receivedAt.getTime();
             lastFrameNanos = System.nanoTime();
@@ -243,60 +216,50 @@ public class ScrcpyVideoSession
         totalBytes.addAndGet(size);
         updateBitRateWindow(size);
 
-        while (!packetQueue.offer(packet))
-        {
+        while (!packetQueue.offer(packet)) {
             ScrcpyVideoPacket dropped = packetQueue.poll();
-            if (dropped != null)
-            {
+            if (dropped != null) {
                 droppedPacketCount.incrementAndGet();
             }
         }
     }
 
-    public ScrcpyVideoPacket pollPacket(long timeout, TimeUnit unit) throws InterruptedException
-    {
+    public ScrcpyVideoPacket pollPacket(long timeout, TimeUnit unit) throws InterruptedException {
         return packetQueue.poll(timeout, unit);
     }
 
     /**
      * 获取最近一次 codec config packet 的副本，通常包含 SPS/PPS。
      */
-    public byte[] getLatestCodecConfig()
-    {
-        synchronized (configLock)
-        {
+    public byte[] getLatestCodecConfig() {
+        synchronized (configLock) {
             return latestCodecConfig == null ? null : latestCodecConfig.clone();
         }
     }
 
-    private void updateBitRateWindow(long bytes)
-    {
+    private void updateBitRateWindow(long bytes) {
         long now = System.nanoTime();
         windowBytes += bytes;
         long elapsed = now - windowStartNanos;
-        if (elapsed >= BIT_RATE_WINDOW_NANOS)
-        {
+        if (elapsed >= BIT_RATE_WINDOW_NANOS) {
             lastBitRate = elapsed <= 0 ? 0 : windowBytes * 8L * TimeUnit.SECONDS.toNanos(1) / elapsed;
             windowBytes = 0;
             windowStartNanos = now;
         }
     }
 
-    private void updateFpsWindow()
-    {
+    private void updateFpsWindow() {
         long now = System.nanoTime();
         fpsWindowFrames++;
         long elapsed = now - fpsWindowStartNanos;
-        if (elapsed >= BIT_RATE_WINDOW_NANOS)
-        {
+        if (elapsed >= BIT_RATE_WINDOW_NANOS) {
             lastFps = elapsed <= 0 ? 0D : fpsWindowFrames * (double) TimeUnit.SECONDS.toNanos(1) / elapsed;
             fpsWindowFrames = 0;
             fpsWindowStartNanos = now;
         }
     }
 
-    public ScrcpyVideoStreamStats snapshotStats()
-    {
+    public ScrcpyVideoStreamStats snapshotStats() {
         ScrcpyVideoStreamStats stats = new ScrcpyVideoStreamStats();
         stats.setFrameCount(frameCount.get());
         stats.setConfigPacketCount(configPacketCount.get());
@@ -307,69 +270,53 @@ public class ScrcpyVideoSession
 
         long now = System.nanoTime();
         long rate = lastBitRate;
-        if (lastFrameNanos == 0 || now - lastFrameNanos > STALE_RATE_NANOS)
-        {
+        if (lastFrameNanos == 0 || now - lastFrameNanos > STALE_RATE_NANOS) {
             rate = 0;
-        }
-        else if (windowBytes > 0)
-        {
+        } else if (windowBytes > 0) {
             long elapsed = now - windowStartNanos;
             // 窗口过短时瞬时码率会被本机 localhost 突发流量放大，沿用上一个完整窗口的统计值
-            if (elapsed >= MIN_RATE_WINDOW_NANOS)
-            {
+            if (elapsed >= MIN_RATE_WINDOW_NANOS) {
                 rate = windowBytes * 8L * TimeUnit.SECONDS.toNanos(1) / elapsed;
             }
         }
         stats.setBitRate(rate);
         double fps = lastFps;
-        if (lastFrameNanos == 0 || now - lastFrameNanos > STALE_RATE_NANOS)
-        {
+        if (lastFrameNanos == 0 || now - lastFrameNanos > STALE_RATE_NANOS) {
             fps = 0D;
-        }
-        else if (fpsWindowFrames > 0)
-        {
+        } else if (fpsWindowFrames > 0) {
             long elapsed = now - fpsWindowStartNanos;
-            if (elapsed >= MIN_RATE_WINDOW_NANOS)
-            {
+            if (elapsed >= MIN_RATE_WINDOW_NANOS) {
                 fps = fpsWindowFrames * (double) TimeUnit.SECONDS.toNanos(1) / elapsed;
             }
         }
         stats.setFps(Math.round(fps * 10D) / 10D);
-        if (lastFrameAtMillis > 0)
-        {
+        if (lastFrameAtMillis > 0) {
             stats.setLastFrameAt(new Date(lastFrameAtMillis));
             stats.setLastFrameAgeMillis(Math.max(0L, System.currentTimeMillis() - lastFrameAtMillis));
         }
         return stats;
     }
 
-    public void appendOutput(String line)
-    {
-        if (line == null)
-        {
+    public void appendOutput(String line) {
+        if (line == null) {
             return;
         }
         String value = line.length() > 4000 ? line.substring(0, 4000) : line;
-        synchronized (outputLock)
-        {
-            if (recentOutput.size() >= MAX_OUTPUT_LINES)
-            {
+        synchronized (outputLock) {
+            if (recentOutput.size() >= MAX_OUTPUT_LINES) {
                 recentOutput.removeFirst();
             }
             recentOutput.addLast(value);
         }
     }
 
-    public List<String> getRecentOutput()
-    {
-        synchronized (outputLock)
-        {
+    public List<String> getRecentOutput() {
+        synchronized (outputLock) {
             return new ArrayList<>(recentOutput);
         }
     }
 
-    public ScrcpyVideoStreamInfo toInfo()
-    {
+    public ScrcpyVideoStreamInfo toInfo() {
         ScrcpyVideoStreamInfo info = new ScrcpyVideoStreamInfo();
         info.setSerial(serial);
         info.setSessionId(sessionId);
@@ -380,8 +327,7 @@ public class ScrcpyVideoSession
         info.setHeight(height);
         info.setDeviceName(deviceName);
         ScrcpyVideoConnection connection = activeConnection.get();
-        if (connection != null)
-        {
+        if (connection != null) {
             info.setPid(connection.getProcess().pid());
             info.setLocalPort(connection.getLocalPort());
             info.setProcessAlive(connection.getProcess().isAlive());
@@ -398,8 +344,7 @@ public class ScrcpyVideoSession
 /**
  * 一次 server/socket/adb forward 连接所对应的资源集合，close 方法幂等且可从读取线程调用。
  */
-final class ScrcpyVideoConnection implements Closeable
-{
+final class ScrcpyVideoConnection implements Closeable {
     private final long generation;
 
     private final Process process;
@@ -420,8 +365,7 @@ final class ScrcpyVideoConnection implements Closeable
 
     private volatile Thread stderrThread;
 
-    ScrcpyVideoConnection(long generation, Process process, Socket socket, int localPort, String scid)
-    {
+    ScrcpyVideoConnection(long generation, Process process, Socket socket, int localPort, String scid) {
         this.generation = generation;
         this.process = process;
         this.socket = socket;
@@ -429,85 +373,65 @@ final class ScrcpyVideoConnection implements Closeable
         this.scid = scid;
     }
 
-    public long getGeneration()
-    {
+    public long getGeneration() {
         return generation;
     }
 
-    public Process getProcess()
-    {
+    public Process getProcess() {
         return process;
     }
 
-    public Socket getSocket()
-    {
+    public Socket getSocket() {
         return socket;
     }
 
-    public int getLocalPort()
-    {
+    public int getLocalPort() {
         return localPort;
     }
 
-    public String getScid()
-    {
+    public String getScid() {
         return scid;
     }
 
-    public boolean markTerminalHandled()
-    {
+    public boolean markTerminalHandled() {
         return terminalHandled.compareAndSet(false, true);
     }
 
-    public void setReaderThread(Thread readerThread)
-    {
+    public void setReaderThread(Thread readerThread) {
         this.readerThread = readerThread;
     }
 
-    public void setStdoutThread(Thread stdoutThread)
-    {
+    public void setStdoutThread(Thread stdoutThread) {
         this.stdoutThread = stdoutThread;
     }
 
-    public void setStderrThread(Thread stderrThread)
-    {
+    public void setStderrThread(Thread stderrThread) {
         this.stderrThread = stderrThread;
     }
 
     @Override
-    public void close()
-    {
+    public void close() {
         close(1000L);
     }
 
-    public void close(long stopTimeoutMillis)
-    {
-        if (!closed.compareAndSet(false, true))
-        {
+    public void close(long stopTimeoutMillis) {
+        if (!closed.compareAndSet(false, true)) {
             return;
         }
         closeQuietly(socket);
-        try
-        {
+        try {
             process.getOutputStream().close();
-        }
-        catch (IOException ignored)
-        {
+        } catch (IOException ignored) {
         }
 
-        if (process.isAlive())
-        {
+        if (process.isAlive()) {
             process.destroy();
-            try
-            {
-                if (!process.waitFor(Math.max(100L, stopTimeoutMillis), TimeUnit.MILLISECONDS))
-                {
+            try {
+                if (!process.waitFor(Math.max(100L, stopTimeoutMillis), TimeUnit.MILLISECONDS)) {
                     process.destroyForcibly();
                     process.waitFor(2L, TimeUnit.SECONDS);
                 }
-            }
-            catch (InterruptedException e)
-            {
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 process.destroyForcibly();
             }
@@ -520,34 +444,24 @@ final class ScrcpyVideoConnection implements Closeable
         closeQuietly(process.getErrorStream());
     }
 
-    private static void joinThread(Thread thread, long timeoutMillis)
-    {
-        if (thread == null || thread == Thread.currentThread())
-        {
+    private static void joinThread(Thread thread, long timeoutMillis) {
+        if (thread == null || thread == Thread.currentThread()) {
             return;
         }
-        try
-        {
+        try {
             thread.join(timeoutMillis);
-        }
-        catch (InterruptedException e)
-        {
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
 
-    private static void closeQuietly(Closeable closeable)
-    {
-        if (closeable == null)
-        {
+    private static void closeQuietly(Closeable closeable) {
+        if (closeable == null) {
             return;
         }
-        try
-        {
+        try {
             closeable.close();
-        }
-        catch (IOException ignored)
-        {
+        } catch (IOException ignored) {
         }
     }
 }

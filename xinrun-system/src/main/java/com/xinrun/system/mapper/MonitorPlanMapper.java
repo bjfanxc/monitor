@@ -5,8 +5,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface MonitorPlanMapper
-{
+public interface MonitorPlanMapper {
     MonitorPlan selectMonitorPlanById(Long id);
 
     MonitorPlan selectMonitorPlanByCode(String planCode);

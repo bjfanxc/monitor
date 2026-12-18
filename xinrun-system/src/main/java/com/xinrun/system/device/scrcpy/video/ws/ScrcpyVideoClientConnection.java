@@ -26,43 +26,46 @@ import java.util.concurrent.atomic.AtomicLong;
  * 避免把无法解码的 P 帧继续发给浏览器。</p>
  *
  */
-public class ScrcpyVideoClientConnection
-{
+public class ScrcpyVideoClientConnection {
     private static final Logger log = LoggerFactory.getLogger(ScrcpyVideoClientConnection.class);
 
-    /** 队列中允许的最小容量 */
+    /**
+     * 队列中允许的最小容量
+     */
     private static final int MIN_QUEUE_CAPACITY = 8;
 
-    /** 发送线程等待队列消息的时间(毫秒) */
+    /**
+     * 发送线程等待队列消息的时间(毫秒)
+     */
     private static final long SEND_POLL_MILLIS = 500L;
 
-    /** 队列中的一条待发送消息，binary 与 text 二选一 */
-    private static final class OutboundMessage
-    {
+    /**
+     * 队列中的一条待发送消息，binary 与 text 二选一
+     */
+    private static final class OutboundMessage {
         private final byte[] binary;
 
         private final String text;
 
         private final boolean keyFrame;
 
-        /** 消息入队时间，用于统计排队到实际发送的延迟 */
+        /**
+         * 消息入队时间，用于统计排队到实际发送的延迟
+         */
         private final long enqueuedAtNanos;
 
-        private OutboundMessage(byte[] binary, String text, boolean keyFrame)
-        {
+        private OutboundMessage(byte[] binary, String text, boolean keyFrame) {
             this.binary = binary;
             this.text = text;
             this.keyFrame = keyFrame;
             this.enqueuedAtNanos = System.nanoTime();
         }
 
-        private static OutboundMessage video(byte[] binary, boolean keyFrame)
-        {
+        private static OutboundMessage video(byte[] binary, boolean keyFrame) {
             return new OutboundMessage(binary, null, keyFrame);
         }
 
-        private static OutboundMessage text(String text)
-        {
+        private static OutboundMessage text(String text) {
             return new OutboundMessage(null, text, false);
         }
     }
@@ -126,8 +129,7 @@ public class ScrcpyVideoClientConnection
     private volatile double lastMaxQueueLatencyMillis;
 
     public ScrcpyVideoClientConnection(String clientId, ScrcpyVideoSink sink, int queueCapacity,
-            long heartbeatIntervalMillis, Runnable onDisconnected)
-    {
+                                       long heartbeatIntervalMillis, Runnable onDisconnected) {
         this.clientId = clientId;
         this.sink = sink;
         this.queueCapacity = Math.max(MIN_QUEUE_CAPACITY, queueCapacity);
@@ -136,21 +138,18 @@ public class ScrcpyVideoClientConnection
         this.onDisconnected = onDisconnected;
     }
 
-    public String getClientId()
-    {
+    public String getClientId() {
         return clientId;
     }
 
-    public boolean isClosed()
-    {
+    public boolean isClosed() {
         return closed.get();
     }
 
     /**
      * 启动独立发送线程。
      */
-    public void start()
-    {
+    public void start() {
         Thread thread = new Thread(this::runSender, "scrcpy-ws-send-" + clientId + "-" + UUID.randomUUID());
         thread.setDaemon(true);
         senderThread = thread;
@@ -160,36 +159,27 @@ public class ScrcpyVideoClientConnection
     /**
      * 非阻塞入队一个视频帧。调用方为对应 serial 的发布器线程。
      */
-    public void offerVideo(byte[] frame, boolean keyFrame, boolean config)
-    {
-        if (closed.get())
-        {
+    public void offerVideo(byte[] frame, boolean keyFrame, boolean config) {
+        if (closed.get()) {
             return;
         }
-        synchronized (enqueueLock)
-        {
-            if (!config && resyncRequired && !keyFrame)
-            {
+        synchronized (enqueueLock) {
+            if (!config && resyncRequired && !keyFrame) {
                 skippedFrames.incrementAndGet();
                 return;
             }
-            if (config || keyFrame)
-            {
+            if (config || keyFrame) {
                 resyncRequired = false;
             }
             boolean gap = false;
-            while (!queue.offer(OutboundMessage.video(frame, keyFrame)))
-            {
-                if (queue.poll() != null)
-                {
+            while (!queue.offer(OutboundMessage.video(frame, keyFrame))) {
+                if (queue.poll() != null) {
                     gap = true;
                 }
             }
-            if (gap)
-            {
+            if (gap) {
                 droppedFrames.incrementAndGet();
-                if (!config && !keyFrame)
-                {
+                if (!config && !keyFrame) {
                     resyncRequired = true;
                 }
             }
@@ -199,18 +189,13 @@ public class ScrcpyVideoClientConnection
     /**
      * 非阻塞入队一条文本消息。队列满时丢弃最旧消息，绝不阻塞视频发布线程。
      */
-    public void offerText(String payload)
-    {
-        if (closed.get() || payload == null)
-        {
+    public void offerText(String payload) {
+        if (closed.get() || payload == null) {
             return;
         }
-        synchronized (enqueueLock)
-        {
-            while (!queue.offer(OutboundMessage.text(payload)))
-            {
-                if (queue.poll() != null)
-                {
+        synchronized (enqueueLock) {
+            while (!queue.offer(OutboundMessage.text(payload))) {
+                if (queue.poll() != null) {
                     droppedTextMessages.incrementAndGet();
                 }
             }
@@ -220,46 +205,38 @@ public class ScrcpyVideoClientConnection
     /**
      * 记录订阅的设备 serial，已存在时返回 false。
      */
-    public boolean addSubscription(String serial)
-    {
+    public boolean addSubscription(String serial) {
         return subscriptions.add(serial);
     }
 
-    public void removeSubscription(String serial)
-    {
+    public void removeSubscription(String serial) {
         subscriptions.remove(serial);
     }
 
-    public boolean hasSubscription(String serial)
-    {
+    public boolean hasSubscription(String serial) {
         return subscriptions.contains(serial);
     }
 
-    public int subscriptionCount()
-    {
+    public int subscriptionCount() {
         return subscriptions.size();
     }
 
-    public List<String> getSubscriptions()
-    {
+    public List<String> getSubscriptions() {
         return new ArrayList<>(subscriptions);
     }
 
-    public long getDroppedFrames()
-    {
+    public long getDroppedFrames() {
         return droppedFrames.get();
     }
 
-    public long getSkippedFrames()
-    {
+    public long getSkippedFrames() {
         return skippedFrames.get();
     }
 
     /**
      * 采集当前客户端的发送队列、吞吐与排队延迟指标。
      */
-    public ScrcpyVideoClientMetrics snapshotMetrics()
-    {
+    public ScrcpyVideoClientMetrics snapshotMetrics() {
         ScrcpyVideoClientMetrics metrics = new ScrcpyVideoClientMetrics();
         metrics.setClientId(clientId);
         metrics.setSubscriptions(getSubscriptions());
@@ -279,21 +256,17 @@ public class ScrcpyVideoClientConnection
         return metrics;
     }
 
-    private void recordSend(OutboundMessage message, int bytes, boolean video)
-    {
+    private void recordSend(OutboundMessage message, int bytes, boolean video) {
         long now = System.nanoTime();
         long waitNanos = Math.max(0L, now - message.enqueuedAtNanos);
         latencySumNanos += waitNanos;
         latencyCount += 1;
-        if (waitNanos > latencyMaxNanos)
-        {
+        if (waitNanos > latencyMaxNanos) {
             latencyMaxNanos = waitNanos;
         }
         long latencyElapsed = now - latencyWindowStartNanos;
-        if (latencyElapsed >= TimeUnit.SECONDS.toNanos(1))
-        {
-            if (latencyCount > 0)
-            {
+        if (latencyElapsed >= TimeUnit.SECONDS.toNanos(1)) {
+            if (latencyCount > 0) {
                 lastAvgQueueLatencyMillis = latencySumNanos / (double) latencyCount / 1_000_000D;
                 lastMaxQueueLatencyMillis = latencyMaxNanos / 1_000_000D;
             }
@@ -304,13 +277,11 @@ public class ScrcpyVideoClientConnection
         }
 
         sendWindowBytes += bytes;
-        if (video)
-        {
+        if (video) {
             sendWindowFrames += 1;
         }
         long sendElapsed = now - sendWindowStartNanos;
-        if (sendElapsed >= TimeUnit.SECONDS.toNanos(1))
-        {
+        if (sendElapsed >= TimeUnit.SECONDS.toNanos(1)) {
             lastSendBytesPerSecond = sendWindowBytes * TimeUnit.SECONDS.toNanos(1) / sendElapsed;
             lastSendFramesPerSecond = sendWindowFrames * (double) TimeUnit.SECONDS.toNanos(1) / sendElapsed;
             sendWindowBytes = 0L;
@@ -322,90 +293,64 @@ public class ScrcpyVideoClientConnection
     /**
      * 关闭连接，幂等。
      */
-    public void close()
-    {
-        if (!closed.compareAndSet(false, true))
-        {
+    public void close() {
+        if (!closed.compareAndSet(false, true)) {
             return;
         }
         queue.clear();
-        try
-        {
+        try {
             sink.close();
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             log.debug("关闭 scrcpy 视频推送连接异常, client={}, error={}", clientId, e.getMessage());
         }
         Thread thread = senderThread;
-        if (thread != null && thread != Thread.currentThread())
-        {
+        if (thread != null && thread != Thread.currentThread()) {
             thread.interrupt();
         }
     }
 
-    private void runSender()
-    {
-        try
-        {
-            while (!closed.get())
-            {
+    private void runSender() {
+        try {
+            while (!closed.get()) {
                 OutboundMessage message = queue.poll(SEND_POLL_MILLIS, TimeUnit.MILLISECONDS);
-                if (message == null)
-                {
+                if (message == null) {
                     sendHeartbeatIfIdle();
                     continue;
                 }
-                if (message.binary != null)
-                {
+                if (message.binary != null) {
                     sink.sendBinary(message.binary);
                     sentVideoFrames.incrementAndGet();
                     sentVideoBytes.addAndGet(message.binary.length);
                     recordSend(message, message.binary.length, true);
-                }
-                else
-                {
+                } else {
                     sink.sendText(message.text);
                     sentTextMessages.incrementAndGet();
                     recordSend(message, message.text.getBytes(StandardCharsets.UTF_8).length, false);
                 }
                 lastPushAt = System.currentTimeMillis();
-                if (!sink.isOpen())
-                {
+                if (!sink.isOpen()) {
                     break;
                 }
             }
-        }
-        catch (InterruptedException e)
-        {
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             log.info("scrcpy 视频推送客户端写失败, client={}, error={}", clientId, e.getMessage());
-        }
-        finally
-        {
+        } finally {
             closed.set(true);
             queue.clear();
-            if (onDisconnected != null)
-            {
-                try
-                {
+            if (onDisconnected != null) {
+                try {
                     onDisconnected.run();
-                }
-                catch (RuntimeException e)
-                {
+                } catch (RuntimeException e) {
                     log.warn("scrcpy 视频推送客户端清理异常, client={}, error={}", clientId, e.getMessage());
                 }
             }
         }
     }
 
-    private void sendHeartbeatIfIdle() throws Exception
-    {
-        if (queue.isEmpty() && System.currentTimeMillis() - lastPushAt >= heartbeatIntervalMillis)
-        {
+    private void sendHeartbeatIfIdle() throws Exception {
+        if (queue.isEmpty() && System.currentTimeMillis() - lastPushAt >= heartbeatIntervalMillis) {
             sink.sendText(ScrcpyVideoWebSocketProtocol.heartbeatMessage());
             lastPushAt = System.currentTimeMillis();
         }

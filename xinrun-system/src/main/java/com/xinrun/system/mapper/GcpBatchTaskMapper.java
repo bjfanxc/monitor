@@ -2,6 +2,7 @@ package com.xinrun.system.mapper;
 
 import com.xinrun.system.domain.GcpBatchTask;
 import org.apache.ibatis.annotations.Param;
+
 import java.util.List;
 
 public interface GcpBatchTaskMapper {

@@ -7,8 +7,7 @@ import java.util.List;
 /**
  * Alert channel mapper.
  */
-public interface MonitorAlertChannelMapper
-{
+public interface MonitorAlertChannelMapper {
     MonitorAlertChannel selectMonitorAlertChannelById(Long id);
 
     List<MonitorAlertChannel> selectTelegramChannelList(MonitorAlertChannel channel);

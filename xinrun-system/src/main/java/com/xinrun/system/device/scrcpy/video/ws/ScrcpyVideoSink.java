@@ -9,8 +9,7 @@ import java.io.IOException;
  * {@link ScrcpyVideoClientConnection} 的独立发送线程调用，不允许多线程并发写出。</p>
  *
  */
-public interface ScrcpyVideoSink
-{
+public interface ScrcpyVideoSink {
     /**
      * 客户端唯一标识
      */

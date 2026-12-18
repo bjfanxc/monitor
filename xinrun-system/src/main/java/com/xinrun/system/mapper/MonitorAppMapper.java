@@ -8,8 +8,7 @@ import java.util.List;
 /**
  * App monitor mapper.
  */
-public interface MonitorAppMapper
-{
+public interface MonitorAppMapper {
     MonitorAppOverviewVo selectMonitorAppOverview(MonitorApp monitorApp);
 
     MonitorApp selectMonitorAppById(Long id);

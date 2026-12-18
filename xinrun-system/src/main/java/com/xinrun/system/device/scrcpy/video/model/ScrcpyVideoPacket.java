@@ -12,29 +12,39 @@ import java.util.Date;
  * config=true 的 packet 通常包含 SPS/PPS，应作为解码初始化数据保留。</p>
  *
  */
-public class ScrcpyVideoPacket
-{
-    /** 设备 ADB serial */
+public class ScrcpyVideoPacket {
+    /**
+     * 设备 ADB serial
+     */
     private final String serial;
 
-    /** packet 时间戳(解码顺序)，单位微秒 */
+    /**
+     * packet 时间戳(解码顺序)，单位微秒
+     */
     private final long pts;
 
-    /** 是否为 codec config packet */
+    /**
+     * 是否为 codec config packet
+     */
     private final boolean config;
 
-    /** 是否为关键帧 */
+    /**
+     * 是否为关键帧
+     */
     private final boolean keyFrame;
 
-    /** 原始 H.264 payload */
+    /**
+     * 原始 H.264 payload
+     */
     private final byte[] data;
 
-    /** 服务端收到该 packet 的时间 */
+    /**
+     * 服务端收到该 packet 的时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS")
     private final Date receivedAt;
 
-    public ScrcpyVideoPacket(String serial, long pts, boolean config, boolean keyFrame, byte[] data, Date receivedAt)
-    {
+    public ScrcpyVideoPacket(String serial, long pts, boolean config, boolean keyFrame, byte[] data, Date receivedAt) {
         this.serial = serial;
         this.pts = pts;
         this.config = config;
@@ -43,23 +53,19 @@ public class ScrcpyVideoPacket
         this.receivedAt = receivedAt;
     }
 
-    public String getSerial()
-    {
+    public String getSerial() {
         return serial;
     }
 
-    public long getPts()
-    {
+    public long getPts() {
         return pts;
     }
 
-    public boolean isConfig()
-    {
+    public boolean isConfig() {
         return config;
     }
 
-    public boolean isKeyFrame()
-    {
+    public boolean isKeyFrame() {
         return keyFrame;
     }
 
@@ -67,18 +73,15 @@ public class ScrcpyVideoPacket
      * 返回内部 payload，调用方只读，不应修改数组内容。
      */
     @JsonIgnore
-    public byte[] getData()
-    {
+    public byte[] getData() {
         return data;
     }
 
-    public int getSize()
-    {
+    public int getSize() {
         return data.length;
     }
 
-    public Date getReceivedAt()
-    {
+    public Date getReceivedAt() {
         return receivedAt;
     }
 }

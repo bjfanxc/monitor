@@ -31,14 +31,17 @@ import java.util.concurrent.TimeUnit;
  *
  */
 @Component
-public class ScrcpyVideoStreamHub
-{
+public class ScrcpyVideoStreamHub {
     private static final Logger log = LoggerFactory.getLogger(ScrcpyVideoStreamHub.class);
 
-    /** 发布器读取 packet 的阻塞等待时间(毫秒) */
+    /**
+     * 发布器读取 packet 的阻塞等待时间(毫秒)
+     */
     private static final long POLL_TIMEOUT_MILLIS = 500L;
 
-    /** 会话不存在时的重试间隔(毫秒) */
+    /**
+     * 会话不存在时的重试间隔(毫秒)
+     */
     private static final long RETRY_DELAY_MILLIS = 500L;
 
     private final ConcurrentHashMap<String, ScrcpyVideoClientConnection> clients = new ConcurrentHashMap<>();
@@ -56,15 +59,13 @@ public class ScrcpyVideoStreamHub
     /**
      * 注册一个浏览器客户端并启动其独立发送线程。
      */
-    public ScrcpyVideoClientConnection registerClient(ScrcpyVideoSink sink)
-    {
+    public ScrcpyVideoClientConnection registerClient(ScrcpyVideoSink sink) {
         String clientId = sink.getClientId();
         ScrcpyVideoClientConnection client = new ScrcpyVideoClientConnection(clientId, sink,
                 scrcpyProperties.getWsQueueCapacity(), scrcpyProperties.getWsHeartbeatInterval(),
                 () -> removeClient(clientId));
         ScrcpyVideoClientConnection previous = clients.put(clientId, client);
-        if (previous != null)
-        {
+        if (previous != null) {
             previous.close();
         }
         client.start();
@@ -75,15 +76,12 @@ public class ScrcpyVideoStreamHub
     /**
      * 移除客户端并解除其全部订阅，方法幂等。
      */
-    public void removeClient(String clientId)
-    {
+    public void removeClient(String clientId) {
         ScrcpyVideoClientConnection client = clients.remove(clientId);
-        if (client == null)
-        {
+        if (client == null) {
             return;
         }
-        for (String serial : client.getSubscriptions())
-        {
+        for (String serial : client.getSubscriptions()) {
             detachClient(client, serial);
         }
         client.close();
@@ -94,28 +92,21 @@ public class ScrcpyVideoStreamHub
     /**
      * 订阅指定设备的视频流。重复订阅同一设备只会补发一次状态快照。
      */
-    public void subscribe(ScrcpyVideoClientConnection client, String serial)
-    {
-        if (client == null || client.isClosed() || serial == null || serial.isBlank())
-        {
+    public void subscribe(ScrcpyVideoClientConnection client, String serial) {
+        if (client == null || client.isClosed() || serial == null || serial.isBlank()) {
             return;
         }
-        if (!client.addSubscription(serial))
-        {
+        if (!client.addSubscription(serial)) {
             sendSnapshot(client, serial);
             return;
         }
-        try
-        {
-            synchronized (publisherLock)
-            {
+        try {
+            synchronized (publisherLock) {
                 SerialPublisher publisher = publishers.computeIfAbsent(serial, SerialPublisher::new);
                 publisher.addClient(client);
                 publisher.start();
             }
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             client.removeSubscription(serial);
             throw e;
         }
@@ -126,10 +117,8 @@ public class ScrcpyVideoStreamHub
     /**
      * 取消订阅指定设备。
      */
-    public void unsubscribe(ScrcpyVideoClientConnection client, String serial)
-    {
-        if (client == null || serial == null)
-        {
+    public void unsubscribe(ScrcpyVideoClientConnection client, String serial) {
+        if (client == null || serial == null) {
             return;
         }
         detachClient(client, serial);
@@ -139,42 +128,35 @@ public class ScrcpyVideoStreamHub
     /**
      * 当前已注册的 WebSocket 客户端数。
      */
-    public int getClientCount()
-    {
+    public int getClientCount() {
         return clients.size();
     }
 
     /**
      * 当前活跃的视频发布器数量，通常等于有订阅者的设备数。
      */
-    public int getPublisherCount()
-    {
+    public int getPublisherCount() {
         return publishers.size();
     }
 
     /**
      * 采集全部 WebSocket 客户端的发送指标。
      */
-    public List<ScrcpyVideoClientMetrics> getClientMetrics()
-    {
+    public List<ScrcpyVideoClientMetrics> getClientMetrics() {
         List<ScrcpyVideoClientMetrics> result = new ArrayList<>();
-        for (ScrcpyVideoClientConnection client : clients.values())
-        {
+        for (ScrcpyVideoClientConnection client : clients.values()) {
             result.add(client.snapshotMetrics());
         }
         return result;
     }
 
     @PreDestroy
-    public void shutdown()
-    {
-        for (SerialPublisher publisher : publishers.values())
-        {
+    public void shutdown() {
+        for (SerialPublisher publisher : publishers.values()) {
             publisher.stop();
         }
         publishers.clear();
-        for (ScrcpyVideoClientConnection client : clients.values())
-        {
+        for (ScrcpyVideoClientConnection client : clients.values()) {
             client.close();
         }
         clients.clear();
@@ -184,53 +166,39 @@ public class ScrcpyVideoStreamHub
     /**
      * 为刚订阅的客户端补发当前状态与最近一次 SPS/PPS。
      */
-    private void sendSnapshot(ScrcpyVideoClientConnection client, String serial)
-    {
+    private void sendSnapshot(ScrcpyVideoClientConnection client, String serial) {
         ScrcpyVideoStreamInfo info = null;
-        try
-        {
+        try {
             info = videoStreamManager.getSessionInfo(serial);
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             log.debug("获取视频会话状态失败, serial={}, error={}", serial, e.getMessage());
         }
-        if (info == null)
-        {
+        if (info == null) {
             info = ScrcpyVideoStreamInfo.notStarted(serial);
         }
         client.offerText(ScrcpyVideoWebSocketProtocol.statusMessage(info));
-        if (!info.isRunning())
-        {
+        if (!info.isRunning()) {
             return;
         }
-        try
-        {
+        try {
             byte[] codecConfig = videoStreamManager.getLatestCodecConfig(serial);
-            if (codecConfig != null && codecConfig.length > 0)
-            {
+            if (codecConfig != null && codecConfig.length > 0) {
                 client.offerVideo(ScrcpyVideoWebSocketProtocol.encodeCodecConfigFrame(serial, codecConfig), true, true);
             }
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             log.debug("获取 codec config 失败, serial={}, error={}", serial, e.getMessage());
         }
     }
 
-    private void detachClient(ScrcpyVideoClientConnection client, String serial)
-    {
-        synchronized (publisherLock)
-        {
+    private void detachClient(ScrcpyVideoClientConnection client, String serial) {
+        synchronized (publisherLock) {
             client.removeSubscription(serial);
             SerialPublisher publisher = publishers.get(serial);
-            if (publisher == null)
-            {
+            if (publisher == null) {
                 return;
             }
             publisher.removeClient(client);
-            if (publisher.isEmpty())
-            {
+            if (publisher.isEmpty()) {
                 publishers.remove(serial, publisher);
                 publisher.stop();
             }
@@ -240,8 +208,7 @@ public class ScrcpyVideoStreamHub
     /**
      * 单台设备的视频分发器，一个 serial 对应一个线程。
      */
-    private final class SerialPublisher implements Runnable
-    {
+    private final class SerialPublisher implements Runnable {
         private final String serial;
 
         private final CopyOnWriteArraySet<ScrcpyVideoClientConnection> subscribers = new CopyOnWriteArraySet<>();
@@ -258,33 +225,27 @@ public class ScrcpyVideoStreamHub
 
         private volatile Integer lastHeight;
 
-        private SerialPublisher(String serial)
-        {
+        private SerialPublisher(String serial) {
             this.serial = serial;
         }
 
-        private void addClient(ScrcpyVideoClientConnection client)
-        {
+        private void addClient(ScrcpyVideoClientConnection client) {
             subscribers.add(client);
         }
 
-        private void removeClient(ScrcpyVideoClientConnection client)
-        {
+        private void removeClient(ScrcpyVideoClientConnection client) {
             subscribers.remove(client);
         }
 
-        private boolean isEmpty()
-        {
+        private boolean isEmpty() {
             return subscribers.isEmpty();
         }
 
         /**
          * 启动发布器线程，调用方需持有 publisherLock。
          */
-        private void start()
-        {
-            if (thread != null)
-            {
+        private void start() {
+            if (thread != null) {
                 return;
             }
             running = true;
@@ -295,58 +256,43 @@ public class ScrcpyVideoStreamHub
             log.info("scrcpy 视频发布器已启动, serial={}", serial);
         }
 
-        private void stop()
-        {
+        private void stop() {
             running = false;
             Thread worker = thread;
-            if (worker != null)
-            {
+            if (worker != null) {
                 worker.interrupt();
             }
         }
 
         @Override
-        public void run()
-        {
+        public void run() {
             long statusInterval = Math.max(200L, scrcpyProperties.getWsStatusInterval());
             long lastStatusAt = 0L;
-            try
-            {
-                while (running)
-                {
-                    try
-                    {
+            try {
+                while (running) {
+                    try {
                         ScrcpyVideoPacket packet = videoStreamManager.pollPacket(serial, POLL_TIMEOUT_MILLIS,
                                 TimeUnit.MILLISECONDS);
-                        if (packet != null && !subscribers.isEmpty())
-                        {
+                        if (packet != null && !subscribers.isEmpty()) {
                             byte[] frame = ScrcpyVideoWebSocketProtocol.encodeVideoFrame(serial, packet);
-                            for (ScrcpyVideoClientConnection client : subscribers)
-                            {
+                            for (ScrcpyVideoClientConnection client : subscribers) {
                                 client.offerVideo(frame, packet.isKeyFrame(), packet.isConfig());
                             }
                         }
-                    }
-                    catch (InterruptedException e)
-                    {
+                    } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         break;
-                    }
-                    catch (RuntimeException e)
-                    {
+                    } catch (RuntimeException e) {
                         // 会话已被移除或设备已离线，稍后重试，避免空转占用 CPU
                         sleepQuietly(RETRY_DELAY_MILLIS);
                     }
                     long now = System.currentTimeMillis();
-                    if (now - lastStatusAt >= statusInterval)
-                    {
+                    if (now - lastStatusAt >= statusInterval) {
                         lastStatusAt = now;
                         publishStatusIfChanged();
                     }
                 }
-            }
-            finally
-            {
+            } finally {
                 log.info("scrcpy 视频发布器已停止, serial={}", serial);
             }
         }
@@ -354,25 +300,19 @@ public class ScrcpyVideoStreamHub
         /**
          * 状态变化时向所有订阅者推送状态；失败态额外推送异常消息。
          */
-        private void publishStatusIfChanged()
-        {
+        private void publishStatusIfChanged() {
             ScrcpyVideoStreamInfo info = null;
-            try
-            {
+            try {
                 info = videoStreamManager.getSessionInfo(serial);
-            }
-            catch (RuntimeException e)
-            {
+            } catch (RuntimeException e) {
                 log.debug("获取视频会话状态失败, serial={}, error={}", serial, e.getMessage());
             }
-            if (info == null)
-            {
+            if (info == null) {
                 info = ScrcpyVideoStreamInfo.notStarted(serial);
             }
             String state = info.getState();
             if (Objects.equals(state, lastStateName) && Objects.equals(info.getLastError(), lastError)
-                    && Objects.equals(info.getWidth(), lastWidth) && Objects.equals(info.getHeight(), lastHeight))
-            {
+                    && Objects.equals(info.getWidth(), lastWidth) && Objects.equals(info.getHeight(), lastHeight)) {
                 return;
             }
             lastStateName = state;
@@ -383,25 +323,19 @@ public class ScrcpyVideoStreamHub
             String error = ScrcpyVideoWebSocketProtocol.isFailedState(state)
                     ? ScrcpyVideoWebSocketProtocol.errorMessage(serial, "VIDEO_SESSION_FAILED", info.getLastError())
                     : null;
-            for (ScrcpyVideoClientConnection client : subscribers)
-            {
+            for (ScrcpyVideoClientConnection client : subscribers) {
                 client.offerText(status);
-                if (error != null)
-                {
+                if (error != null) {
                     client.offerText(error);
                 }
             }
         }
     }
 
-    private static void sleepQuietly(long millis)
-    {
-        try
-        {
+    private static void sleepQuietly(long millis) {
+        try {
             Thread.sleep(millis);
-        }
-        catch (InterruptedException e)
-        {
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }

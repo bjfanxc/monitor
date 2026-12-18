@@ -17,16 +17,14 @@ import java.util.List;
  *
  */
 @Service
-public class ScrcpyVideoMetricsService
-{
+public class ScrcpyVideoMetricsService {
     @Autowired
     private ScrcpyVideoStreamManager videoStreamManager;
 
     @Autowired
     private ScrcpyVideoStreamHub streamHub;
 
-    public ScrcpyVideoMetrics snapshot()
-    {
+    public ScrcpyVideoMetrics snapshot() {
         ScrcpyVideoMetrics metrics = new ScrcpyVideoMetrics();
         metrics.setTimestamp(new Date());
 
@@ -34,14 +32,11 @@ public class ScrcpyVideoMetricsService
         metrics.setSessions(sessions);
         int running = 0;
         int processAlive = 0;
-        for (ScrcpyVideoStreamInfo info : sessions)
-        {
-            if (info.isRunning())
-            {
+        for (ScrcpyVideoStreamInfo info : sessions) {
+            if (info.isRunning()) {
                 running++;
             }
-            if (info.isProcessAlive())
-            {
+            if (info.isProcessAlive()) {
                 processAlive++;
             }
         }
@@ -62,23 +57,18 @@ public class ScrcpyVideoMetricsService
 
         OperatingSystemMXBean osBean = ManagementFactory.getOperatingSystemMXBean();
         metrics.setAvailableProcessors(osBean.getAvailableProcessors());
-        if (osBean instanceof com.sun.management.OperatingSystemMXBean sunOsBean)
-        {
+        if (osBean instanceof com.sun.management.OperatingSystemMXBean sunOsBean) {
             metrics.setProcessCpuLoadPercent(toPercent(sunOsBean.getProcessCpuLoad()));
             metrics.setSystemCpuLoadPercent(toPercent(sunOsBean.getCpuLoad()));
-        }
-        else
-        {
+        } else {
             metrics.setProcessCpuLoadPercent(-1D);
             metrics.setSystemCpuLoadPercent(-1D);
         }
         return metrics;
     }
 
-    private double toPercent(double load)
-    {
-        if (load < 0D)
-        {
+    private double toPercent(double load) {
+        if (load < 0D) {
             return -1D;
         }
         return Math.round(load * 1000D) / 10D;

@@ -1,7 +1,6 @@
 package com.xinrun.system.domain.vo;
 
-public class MonitorPlanQuotaVo
-{
+public class MonitorPlanQuotaVo {
     private String planCode;
 
     private String planName;
@@ -16,73 +15,59 @@ public class MonitorPlanQuotaVo
 
     private Long usedApps;
 
-    public String getPlanCode()
-    {
+    public String getPlanCode() {
         return planCode;
     }
 
-    public void setPlanCode(String planCode)
-    {
+    public void setPlanCode(String planCode) {
         this.planCode = planCode;
     }
 
-    public String getPlanName()
-    {
+    public String getPlanName() {
         return planName;
     }
 
-    public void setPlanName(String planName)
-    {
+    public void setPlanName(String planName) {
         this.planName = planName;
     }
 
-    public Integer getMaxAlertChannels()
-    {
+    public Integer getMaxAlertChannels() {
         return maxAlertChannels;
     }
 
-    public void setMaxAlertChannels(Integer maxAlertChannels)
-    {
+    public void setMaxAlertChannels(Integer maxAlertChannels) {
         this.maxAlertChannels = maxAlertChannels;
     }
 
-    public Integer getMaxApps()
-    {
+    public Integer getMaxApps() {
         return maxApps;
     }
 
-    public void setMaxApps(Integer maxApps)
-    {
+    public void setMaxApps(Integer maxApps) {
         this.maxApps = maxApps;
     }
 
-    public Integer getScanIntervalMinutes()
-    {
+    public Integer getScanIntervalMinutes() {
         return scanIntervalMinutes;
     }
 
-    public void setScanIntervalMinutes(Integer scanIntervalMinutes)
-    {
+    public void setScanIntervalMinutes(Integer scanIntervalMinutes) {
         this.scanIntervalMinutes = scanIntervalMinutes;
     }
 
-    public Long getUsedAlertChannels()
-    {
+    public Long getUsedAlertChannels() {
         return usedAlertChannels;
     }
 
-    public void setUsedAlertChannels(Long usedAlertChannels)
-    {
+    public void setUsedAlertChannels(Long usedAlertChannels) {
         this.usedAlertChannels = usedAlertChannels;
     }
 
-    public Long getUsedApps()
-    {
+    public Long getUsedApps() {
         return usedApps;
     }
 
-    public void setUsedApps(Long usedApps)
-    {
+    public void setUsedApps(Long usedApps) {
         this.usedApps = usedApps;
     }
 }

@@ -7,8 +7,7 @@ import java.util.List;
 /**
  * 告警记录服务接口
  */
-public interface IMonitorAlertRecordService
-{
+public interface IMonitorAlertRecordService {
     /**
      * 获取告警记录列表
      *

@@ -3,41 +3,34 @@ package com.xinrun.system.domain.vo;
 /**
  * Telegram chat option.
  */
-public class MonitorTelegramChatOptionVo
-{
+public class MonitorTelegramChatOptionVo {
     private String chatId;
 
     private String name;
 
     private String chatType;
 
-    public String getChatId()
-    {
+    public String getChatId() {
         return chatId;
     }
 
-    public void setChatId(String chatId)
-    {
+    public void setChatId(String chatId) {
         this.chatId = chatId;
     }
 
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
-    public void setName(String name)
-    {
+    public void setName(String name) {
         this.name = name;
     }
 
-    public String getChatType()
-    {
+    public String getChatType() {
         return chatType;
     }
 
-    public void setChatType(String chatType)
-    {
+    public void setChatType(String chatType) {
         this.chatType = chatType;
     }
 }

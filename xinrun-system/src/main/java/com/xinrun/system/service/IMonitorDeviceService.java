@@ -9,8 +9,7 @@ import java.util.List;
  * 模拟器设备管理服务
  *
  */
-public interface IMonitorDeviceService
-{
+public interface IMonitorDeviceService {
     /**
      * 获取当前 ADB 识别到的全部设备(含离线设备，online 字段区分状态)
      */

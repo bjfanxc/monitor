@@ -8,8 +8,7 @@ import java.util.List;
 /**
  * Alert channel service.
  */
-public interface IMonitorAlertChannelService
-{
+public interface IMonitorAlertChannelService {
     List<MonitorAlertChannel> selectTelegramChannelList(MonitorAlertChannel channel);
 
     List<MonitorAlertChannel> selectAlertChannelsByCurrentUser();

@@ -2,6 +2,7 @@ package com.xinrun.system.mapper;
 
 import java.util.List;
 import java.util.Map;
+
 import org.apache.ibatis.annotations.Param;
 import com.xinrun.system.domain.SysNotice;
 import com.xinrun.system.domain.SysNoticeRead;
@@ -10,8 +11,7 @@ import com.xinrun.system.domain.SysNoticeRead;
  * 公告已读记录 数据层
  *
  */
-public interface SysNoticeReadMapper
-{
+public interface SysNoticeReadMapper {
     /**
      * 新增已读记录（忽略重复）
      *
@@ -58,7 +58,7 @@ public interface SysNoticeReadMapper
     /**
      * 查询已阅读某公告的用户列表
      *
-     * @param noticeId 公告ID
+     * @param noticeId    公告ID
      * @param searchValue 搜索值
      * @return 已读用户列表
      */

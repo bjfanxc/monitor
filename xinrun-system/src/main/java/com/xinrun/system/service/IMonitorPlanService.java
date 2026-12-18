@@ -7,8 +7,7 @@ import com.xinrun.system.domain.vo.MonitorPlanQuotaVo;
 import java.util.List;
 import java.util.Map;
 
-public interface IMonitorPlanService
-{
+public interface IMonitorPlanService {
     MonitorPlan selectMonitorPlanById(Long id);
 
     List<MonitorPlan> selectMonitorPlanList(MonitorPlan monitorPlan);
