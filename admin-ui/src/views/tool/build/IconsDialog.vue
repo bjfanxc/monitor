@@ -118,11 +118,11 @@ function onSelect(icon: string): void {
     cursor: pointer;
     overflow: hidden;
     &:hover {
-      background: #f2f2f2;
+      background: var(--color-panel-hover);
     }
     &.active-item {
-      background: #e1f3fb;
-      color: #7a6df0;
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
     }
     > .icon-glyph {
       font-size: 30px;

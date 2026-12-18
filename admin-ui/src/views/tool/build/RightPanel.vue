@@ -1076,11 +1076,11 @@ function tagChange(tagIcon: string): void {
 }
 .select-item {
   display: flex;
-  border: 1px dashed #fff;
+  border: 1px dashed var(--color-border);
   box-sizing: border-box;
   & .close-btn {
     cursor: pointer;
-    color: #f56c6c;
+    color: var(--color-danger);
   }
   & .el-input + .el-input {
     margin-left: 4px;
@@ -1090,13 +1090,13 @@ function tagChange(tagIcon: string): void {
   margin-top: 4px;
 }
 .select-item.sortable-chosen {
-  border: 1px dashed #409eff;
+  border: 1px dashed var(--color-primary);
 }
 .select-line-icon {
   line-height: 32px;
   font-size: 22px;
   padding: 0 4px;
-  color: #777;
+  color: var(--color-muted);
 }
 .option-drag {
   cursor: move;
@@ -1117,19 +1117,19 @@ function tagChange(tagIcon: string): void {
   top: 0;
   left: 0;
   cursor: pointer;
-  background: #409eff;
+  background: var(--color-primary);
   z-index: 1;
   border-radius: 0 0 6px 0;
   text-align: center;
   line-height: 26px;
-  color: #fff;
+  color: var(--color-on-primary);
   font-size: 18px;
 }
 .node-label {
   font-size: 14px;
 }
 .node-icon {
-  color: #bebfc3;
+  color: var(--color-muted);
 }
 .custom-tree-node {
   width: 100%;
@@ -1138,10 +1138,10 @@ function tagChange(tagIcon: string): void {
     float: right;
   }
   .node-add {
-    color: #409eff;
+    color: var(--color-primary);
   }
   .node-delete {
-    color: #157a0c;
+    color: var(--color-success);
   }
   .node-add + .node-delete {
     margin-left: 6px;

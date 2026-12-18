@@ -23,11 +23,13 @@
           />
         </el-form-item>
         <el-form-item>
-          <AppButton variant="primary" :loading="loading" @click="handleQuery">
-            <template #icon><Search :size="14" /></template>
-            搜索
-          </AppButton>
-          <AppButton variant="ghost" @click="resetQuery">重置</AppButton>
+          <div class="query-form-actions">
+            <AppButton variant="primary" size="sm" :loading="loading" @click="handleQuery">
+              <template #icon><Search :size="14" /></template>
+              搜索
+            </AppButton>
+            <AppButton variant="secondary" size="sm" @click="resetQuery">重置</AppButton>
+          </div>
         </el-form-item>
       </el-form>
     </AppCard>
@@ -189,5 +191,11 @@ onMounted(() => {
 .monitor-online-page__query :deep(.el-form-item) {
   margin-bottom: 8px;
   margin-right: 0;
+}
+
+.query-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 </style>

@@ -550,7 +550,8 @@ onBeforeUnmount(() => {
 }
 .reg-item{
   padding: 12px 6px;
-  background: #f8f8f8;
+  background: var(--color-panel-secondary);
+  border: 1px solid var(--color-border);
   position: relative;
   border-radius: 4px;
   .close-btn{
@@ -569,7 +570,8 @@ onBeforeUnmount(() => {
     cursor: pointer;
     font-size: 12px;
     &:hover{
-      background: rgba(210, 23, 23, 0.5)
+      background: var(--color-danger);
+      color: var(--color-on-danger);
     }
   }
   & + .reg-item{
@@ -598,10 +600,10 @@ onBeforeUnmount(() => {
     margin-left: 6px;
   }
   .el-icon-plus{
-    color: #409EFF;
+    color: var(--color-primary);
   }
   .el-icon-delete{
-    color: #157a0c;
+    color: var(--color-success);
   }
 }
 
@@ -617,8 +619,8 @@ onBeforeUnmount(() => {
   line-height: 1.2;
 }
 
-$selectedColor: #f6f7ff;
-$lighterBlue: #409EFF;
+$selectedColor: var(--color-primary-soft);
+$lighterBlue: var(--color-primary);
 
 .container {
   position: relative;
@@ -642,11 +644,11 @@ $lighterBlue: #409EFF;
 }
 .components-title{
   font-size: 14px;
-  color: #222;
+  color: var(--color-text-secondary);
   margin: 6px 2px;
   .svg-icon,
   .el-icon{
-    color: #666;
+    color: var(--color-muted);
     font-size: 18px;
     vertical-align: middle;
   }
@@ -654,23 +656,24 @@ $lighterBlue: #409EFF;
 
 .components-body {
   padding: 8px 10px;
-  background: $selectedColor;
+  background: var(--color-panel-secondary);
   font-size: 12px;
+  color: var(--color-text-secondary);
   cursor: move;
-  border: 1px dashed $selectedColor;
+  border: 1px dashed var(--color-border);
   border-radius: 3px;
   .svg-icon,
   .el-icon{
-    color: #777;
+    color: var(--color-muted);
     font-size: 15px;
     vertical-align: middle;
   }
   &:hover {
-    border: 1px dashed #787be8;
-    color: #787be8;
+    border: 1px dashed var(--color-primary);
+    color: var(--color-primary);
     .svg-icon,
     .el-icon {
-      color: #787be8;
+      color: var(--color-primary);
     }
   }
 }
@@ -689,8 +692,8 @@ $lighterBlue: #409EFF;
 .center-scrollbar {
   height: calc(100vh - 42px);
   overflow: hidden;
-  border-left: 1px solid #f1e8e8;
-  border-right: 1px solid #f1e8e8;
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
   box-sizing: border-box;
 }
 .center-board {
@@ -706,7 +709,7 @@ $lighterBlue: #409EFF;
   right: 0;
   text-align: center;
   font-size: 18px;
-  color: #ccb1ea;
+  color: var(--color-muted);
   letter-spacing: 4px;
 }
 .action-bar{
@@ -715,18 +718,18 @@ $lighterBlue: #409EFF;
   text-align: right;
   padding: 0 15px;
   box-sizing: border-box;;
-  border: 1px solid #f1e8e8;
+  border: 1px solid var(--color-border);
   border-top: none;
   border-left: none;
   .delete-btn{
-    color: #F56C6C;
+    color: var(--color-danger);
   }
 }
 .logo-wrapper{
   position: relative;
   height: 42px;
-  background: #fff;
-  border-bottom: 1px solid #f1e8e8;
+  background: var(--color-panel);
+  border-bottom: 1px solid var(--color-border);
   box-sizing: border-box;
 }
 .logo{
@@ -780,7 +783,7 @@ $lighterBlue: #409EFF;
       right: 0;
       top: 0;
       height: 3px;
-      background: rgb(89, 89, 223);
+      background: var(--color-primary);
       z-index: 2;
     }
   }
@@ -809,7 +812,7 @@ $lighterBlue: #409EFF;
   position: relative;
   cursor: move;
   &.unfocus-bordered:not(.activeFromItem) > div:first-child  {
-    border: 1px dashed #ccc;
+    border: 1px dashed var(--color-border-strong);
   }
   .el-form-item{
     padding: 12px 10px;
@@ -819,7 +822,7 @@ $lighterBlue: #409EFF;
   position: relative;
   cursor: move;
   box-sizing: border-box;
-  border: 1px dashed #ccc;
+  border: 1px dashed var(--color-border-strong);
   border-radius: 3px;
   padding: 0 2px;
   margin-bottom: 15px;
@@ -843,7 +846,7 @@ $lighterBlue: #409EFF;
     top: 0;
     left: 0;
     font-size: 12px;
-    color: #bbb;
+    color: var(--color-muted);
     display: inline-block;
     padding: 0 6px;
   }
@@ -876,20 +879,20 @@ $lighterBlue: #409EFF;
     right: 56px;
     border-color: $lighterBlue;
     color: $lighterBlue;
-    background: #fff;
+    background: var(--color-panel);
     &:hover{
       background: $lighterBlue;
-      color: #fff;
+      color: var(--color-on-primary);
     }
   }
   & > .drawing-item-delete{
     right: 24px;
-    border-color: #F56C6C;
-    color: #F56C6C;
-    background: #fff;
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    background: var(--color-panel);
     &:hover{
-      background: #F56C6C;
-      color: #fff;
+      background: var(--color-danger);
+      color: var(--color-on-danger);
     }
   }
 }
