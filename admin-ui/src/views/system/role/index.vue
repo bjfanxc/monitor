@@ -574,7 +574,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
           <template #default="scope">
-            <template v-if="scope.row.roleId !== 1">
+            <div v-if="scope.row.roleId !== 1" class="row-actions">
               <el-button
                 v-hasPermi="['system:role:edit']"
                 link
@@ -621,7 +621,7 @@ onMounted(() => {
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
-            </template>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -849,6 +849,18 @@ onMounted(() => {
 
 .role-page__table {
   min-width: 0;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.row-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 
 .table-pagination {
