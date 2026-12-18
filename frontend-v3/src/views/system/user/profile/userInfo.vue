@@ -102,10 +102,12 @@ function close(): void {
       </el-radio-group>
     </el-form-item>
     <el-form-item>
-      <AppButton variant="primary" size="sm" :loading="submitting" @click="submit">
-        保存
-      </AppButton>
-      <AppButton variant="danger" size="sm" @click="close">关闭</AppButton>
+      <div class="profile-form-actions">
+        <AppButton variant="primary" size="sm" :loading="submitting" @click="submit">
+          保存
+        </AppButton>
+        <AppButton variant="danger" size="sm" @click="close">关闭</AppButton>
+      </div>
     </el-form-item>
   </el-form>
 </template>
@@ -114,5 +116,11 @@ function close(): void {
 .profile-info-form {
   max-width: 560px;
   padding-top: 4px;
+}
+
+.profile-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 </style>
