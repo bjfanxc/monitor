@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xinrun.system.mapper.GcpProjectItemMapper">
+
+    <resultMap id="GcpProjectItemResult" type="com.xinrun.system.domain.GcpProjectItem">
+        <id property="id" column="id" />
+        <result property="taskId" column="task_id" />
+        <result property="subjectId" column="subject_id" />
+        <result property="billingAccountId" column="billing_account_id" />
+        <result property="billingAccountName" column="billing_account_name" />
+        <result property="projectId" column="project_id" />
+        <result property="projectName" column="project_name" />
+        <result property="projectNumber" column="project_number" />
+        <result property="saEmail" column="sa_email" />
+        <result property="stepStatus" column="step_status" />
+        <result property="lastSuccessStep" column="last_success_step" />
+        <result property="verifyStatus" column="verify_status" />
+        <result property="verifyMsg" column="verify_msg" />
+        <result property="saKeyJsonEnc" column="sa_key_json_enc" />
+        <result property="hasKeyJson" column="has_key_json" />
+        <result property="errorMsg" column="error_msg" />
+        <result property="retryCount" column="retry_count" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectGcpProjectItemColumns">
+        select id, task_id, subject_id, billing_account_id, billing_account_name,
+               project_id, project_name, project_number, sa_email,
+               step_status, last_success_step, verify_status, verify_msg,
+               sa_key_json_enc,
+               (sa_key_json_enc is not null and sa_key_json_enc != '') as has_key_json,
+               error_msg, retry_count, create_by, create_time, update_by, update_time
+        from gcp_project_item
+    </sql>
+
+    <select id="selectGcpProjectItemById" parameterType="Long" resultMap="GcpProjectItemResult">
+        <include refid="selectGcpProjectItemColumns" />
+        where id = #{id}
+    </select>
+
+    <select id="selectGcpProjectItemList" parameterType="com.xinrun.system.domain.GcpProjectItem" resultMap="GcpProjectItemResult">
+        select id, task_id, subject_id, billing_account_id, billing_account_name,
+               project_id, project_name, project_number, sa_email,
+               step_status, last_success_step, verify_status, verify_msg,
+               (sa_key_json_enc is not null and sa_key_json_enc != '') as has_key_json,
+               error_msg, retry_count, create_by, create_time, update_by, update_time
+        from gcp_project_item
+        <where>
+            <if test="taskId != null">
+                and task_id = #{taskId}
+            </if>
+            <if test="subjectId != null">
+                and subject_id = #{subjectId}
+            </if>
+            <if test="projectId != null and projectId != ''">
+                and project_id like concat('%', #{projectId}, '%')
+            </if>
+            <if test="stepStatus != null and stepStatus != ''">
+                and step_status = #{stepStatus}
+            </if>
+            <if test="verifyStatus != null and verifyStatus != ''">
+                and verify_status = #{verifyStatus}
+            </if>
+        </where>
+        order by id asc
+    </select>
+
+    <select id="selectItemsByTaskId" parameterType="Long" resultMap="GcpProjectItemResult">
+        <include refid="selectGcpProjectItemColumns" />
+        where task_id = #{taskId}
+        order by id asc
+    </select>
+
+    <select id="selectFailedItemsByTaskId" parameterType="Long" resultMap="GcpProjectItemResult">
+        <include refid="selectGcpProjectItemColumns" />
+        where task_id = #{taskId}
+          and step_status = 'FAILED'
+        order by id asc
+    </select>
+
+    <insert id="insertGcpProjectItem" parameterType="com.xinrun.system.domain.GcpProjectItem" useGeneratedKeys="true" keyProperty="id">
+        insert into gcp_project_item(
+            task_id, subject_id, billing_account_id, billing_account_name, project_id, project_name,
+            project_number, sa_email, step_status, last_success_step, verify_status, verify_msg,
+            sa_key_json_enc, error_msg, retry_count, create_by, create_time
+        ) values (
+            #{taskId}, #{subjectId}, #{billingAccountId}, #{billingAccountName}, #{projectId}, #{projectName},
+            #{projectNumber}, #{saEmail}, #{stepStatus}, #{lastSuccessStep}, #{verifyStatus}, #{verifyMsg},
+            #{saKeyJsonEnc}, #{errorMsg}, #{retryCount}, #{createBy}, sysdate()
+        )
+    </insert>
+
+    <insert id="batchInsertGcpProjectItems">
+        insert into gcp_project_item(
+            task_id, subject_id, billing_account_id, billing_account_name, project_id, project_name,
+            project_number, sa_email, step_status, last_success_step, verify_status, verify_msg,
+            sa_key_json_enc, error_msg, retry_count, create_by, create_time
+        ) values
+        <foreach collection="items" item="item" separator=",">
+            (
+                #{item.taskId}, #{item.subjectId}, #{item.billingAccountId}, #{item.billingAccountName},
+                #{item.projectId}, #{item.projectName}, #{item.projectNumber}, #{item.saEmail},
+                #{item.stepStatus}, #{item.lastSuccessStep}, #{item.verifyStatus}, #{item.verifyMsg},
+                #{item.saKeyJsonEnc}, #{item.errorMsg}, #{item.retryCount}, #{item.createBy}, sysdate()
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateGcpProjectItem" parameterType="com.xinrun.system.domain.GcpProjectItem">
+        update gcp_project_item
+        <set>
+            <if test="billingAccountId != null">billing_account_id = #{billingAccountId},</if>
+            <if test="billingAccountName != null">billing_account_name = #{billingAccountName},</if>
+            <if test="projectNumber != null">project_number = #{projectNumber},</if>
+            <if test="saEmail != null">sa_email = #{saEmail},</if>
+            <if test="stepStatus != null and stepStatus != ''">step_status = #{stepStatus},</if>
+            <if test="lastSuccessStep != null and lastSuccessStep != ''">last_success_step = #{lastSuccessStep},</if>
+            <if test="verifyStatus != null and verifyStatus != ''">verify_status = #{verifyStatus},</if>
+            <if test="verifyMsg != null">verify_msg = #{verifyMsg},</if>
+            <if test="saKeyJsonEnc != null">sa_key_json_enc = #{saKeyJsonEnc},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="retryCount != null">retry_count = #{retryCount},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByTaskIds" parameterType="Long">
+        delete from gcp_project_item where task_id in
+        <foreach collection="array" item="taskId" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+</mapper>

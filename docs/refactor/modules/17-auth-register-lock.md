@@ -6,13 +6,13 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/views/register.vue`（新增）
-- `frontend-v3/src/views/lock.vue`（新增）
-- `frontend-v3/src/stores/lock.ts`（新增）
-- `frontend-v3/src/router/routes.ts`（修改）：新增 `/register`、`/lock` 常量路由
-- `frontend-v3/src/permission.ts`（修改）：锁屏期间访问业务路由重定向 `/lock`；未锁屏访问 `/lock` 重定向 `/`
-- `frontend-v3/src/layout/components/AppUserMenu.vue`（修改）：新增“锁定屏幕”入口（调用 `lockScreen(currentRoute.fullPath)` 后进入 `/lock`）
-- `frontend-v3/src/env.d.ts`（修改）：补充全局 `*.vue` 模块声明
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（修改）：新增 `/register`、`/lock` 常量路由
+- `../../../admin-ui`（修改）：锁屏期间访问业务路由重定向 `/lock`；未锁屏访问 `/lock` 重定向 `/`
+- `../../../admin-ui`（修改）：新增“锁定屏幕”入口（调用 `lockScreen(currentRoute.fullPath)` 后进入 `/lock`）
+- `../../../admin-ui`（修改）：补充全局 `*.vue` 模块声明
 - 复用既有 `src/api/auth.ts` 中的 `register`、`unlockScreen` 接口（未新增后端接口）
 
 ## 核心实现说明

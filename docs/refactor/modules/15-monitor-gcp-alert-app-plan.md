@@ -6,17 +6,17 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/api/monitor/gcp.ts`（新增）
-- `frontend-v3/src/api/monitor/alert.ts`（新增）
-- `frontend-v3/src/api/monitor/alertChannel.ts`（新增）
-- `frontend-v3/src/api/monitor/app.ts`（新增）
-- `frontend-v3/src/api/monitor/plan.ts`（新增）
-- `frontend-v3/src/views/monitor/gcp/subject/index.vue`（新增）
-- `frontend-v3/src/views/monitor/gcp/task/index.vue`（新增）
-- `frontend-v3/src/views/monitor/alert/index.vue`（新增）
-- `frontend-v3/src/views/monitor/alertChannel/index.vue`（新增）
-- `frontend-v3/src/views/monitor/app/index.vue`（新增）
-- `frontend-v3/src/views/monitor/plan/index.vue`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
 - 复用但未修改：`RightToolbar`、`Pagination`、`DictTag`、`useDict`、`utils/request`（`download`）、`utils/modal`
 
 ## 核心实现说明

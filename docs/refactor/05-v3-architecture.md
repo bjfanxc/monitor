@@ -1,18 +1,18 @@
 # Vue3 新技术架构说明
 
-本阶段在仓库根目录下新增独立的 `frontend-v3/` 工程，作为若依 Vue2 前端（`monitor-ui/`）向 Vue3 技术栈升级的基础骨架。本阶段未修改 Java 后端、数据库、`monitor-ui/` 原有代码，也未虚构任何后端接口。
+本阶段在仓库根目录下新增独立的 `../../admin-ui` 工程，作为若依 Vue2 前端（`../../admin-ui-vue2`）向 Vue3 技术栈升级的基础骨架。本阶段未修改 Java 后端、数据库、`../../admin-ui-vue2` 原有代码，也未虚构任何后端接口。
 
 ## 1. 隔离方式评估
 
 当前仓库结构为：
 
-- 根目录：Java 后端工程与 `monitor-ui/`（Vue2 + Vue CLI 4 / Webpack 4）
-- 不存在前端 Monorepo / 多入口结构，`monitor-ui/` 与后端通过静态资源目录和接口路径耦合
+- 根目录：Java 后端工程与 `../../admin-ui-vue2`（Vue2 + Vue CLI 4 / Webpack 4）
+- 不存在前端 Monorepo / 多入口结构，`../../admin-ui-vue2` 与后端通过静态资源目录和接口路径耦合
 
 评估结论：
 
-- 采用独立的 `frontend-v3/` 目录，拥有独立的 `package.json`、构建配置和依赖树。
-- 原 `monitor-ui/` 保持原样，可继续作为旧版前端独立启动和构建。
+- 采用独立的 `../../admin-ui` 目录，拥有独立的 `package.json`、构建配置和依赖树。
+- 原 `../../admin-ui-vue2` 保持原样，可继续作为旧版前端独立启动和构建。
 - 新旧前端可并行开发、并行部署，后续按模块逐步迁移，迁移完成后再统一切换。
 - 不引入 Monorepo 工具（pnpm workspace / turbo 等），避免在原项目架构上增加不必要的改动。
 
@@ -114,7 +114,7 @@ frontend-v3/
 
 开发代理（`vite.config.ts`）：
 
-- 代理目标读取顺序：`VITE_PROXY_TARGET` → `process.env.VUE_APP_PROXY_TARGET` → 默认 `http://127.0.0.1:8080`，保持与原 `monitor-ui/vue.config.js` 相同的后端地址配置方式。
+- 代理目标读取顺序：`VITE_PROXY_TARGET` → `process.env.VUE_APP_PROXY_TARGET` → 默认 `http://127.0.0.1:8080`，保持与原 `../../admin-ui-vue2` 相同的后端地址配置方式。
 - `[VITE_APP_BASE_API]`（默认 `/dev-api`）代理到目标地址：
   - `changeOrigin: true`
   - `ws: true`（兼容投屏 `/ws/scrcpy/video` WebSocket）

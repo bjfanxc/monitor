@@ -1,8 +1,8 @@
 # 业务模块迁移报告 07：系统管理 - 角色管理
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/role/index.vue`（Vue2 + Element UI，含 `authUser.vue`、`selectUser.vue`）
-- 新页面：`frontend-v3/src/views/system/role/index.vue`（本地组件 `authUser.vue`、`selectUser.vue`）
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI，含 `authUser.vue`、`selectUser.vue`）
+- 新页面：`../../../admin-ui`（本地组件 `authUser.vue`、`selectUser.vue`）
 - 路由：后端菜单 `component: "system/role/index"` → `/system/role`；分配用户 `component: "system/role/authUser"` → `/system/role-auth/user/:roleId`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 
@@ -12,11 +12,11 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/role.ts` | 新建 | 角色管理 API 与类型定义（`listRole/getRole/addRole/updateRole/dataScope/changeRoleStatus/delRole/allocatedUserList/unallocatedUserList/authUserCancel/authUserCancelAll/authUserSelectAll/deptTreeSelect`），接口路径/方法/参数与原 `api/system/role.js` 一致 |
-| `frontend-v3/src/api/system/menu.ts` | 修改（仅类型） | 为现有 `treeselect()` / `roleMenuTreeselect(roleId)` 补充精确返回类型 `MenuTreeselectResponse`、`RoleMenuTreeselectResponse` 及 `MenuTreeOption`，未改请求路径/参数/实现；菜单管理页已通过类型检查 |
-| `frontend-v3/src/views/system/role/index.vue` | 新建 | 角色管理页面完整迁移（查询/列表/分页/新增/修改/菜单权限树/数据权限弹窗与部门树/状态切换/删除/导出/分配用户跳转/权限控制） |
-| `frontend-v3/src/views/system/role/authUser.vue` | 新建 | 分配用户页面迁移（已授权用户查询/分页/单条取消授权/批量取消授权/添加用户入口/关闭返回） |
-| `frontend-v3/src/views/system/role/selectUser.vue` | 新建 | 选择用户弹窗迁移（未授权用户查询/分页/行点击与勾选/提交授权/空选提示） |
+| `../../../admin-ui` | 新建 | 角色管理 API 与类型定义（`listRole/getRole/addRole/updateRole/dataScope/changeRoleStatus/delRole/allocatedUserList/unallocatedUserList/authUserCancel/authUserCancelAll/authUserSelectAll/deptTreeSelect`），接口路径/方法/参数与原 `api/system/role.js` 一致 |
+| `../../../admin-ui` | 修改（仅类型） | 为现有 `treeselect()` / `roleMenuTreeselect(roleId)` 补充精确返回类型 `MenuTreeselectResponse`、`RoleMenuTreeselectResponse` 及 `MenuTreeOption`，未改请求路径/参数/实现；菜单管理页已通过类型检查 |
+| `../../../admin-ui` | 新建 | 角色管理页面完整迁移（查询/列表/分页/新增/修改/菜单权限树/数据权限弹窗与部门树/状态切换/删除/导出/分配用户跳转/权限控制） |
+| `../../../admin-ui` | 新建 | 分配用户页面迁移（已授权用户查询/分页/单条取消授权/批量取消授权/添加用户入口/关闭返回） |
+| `../../../admin-ui` | 新建 | 选择用户弹窗迁移（未授权用户查询/分页/行点击与勾选/提交授权/空选提示） |
 | `docs/refactor/modules/07-system-role.md` | 新建 | 本迁移报告 |
 
 未修改原 Vue2 项目、未修改后端接口、未新增/升级依赖、未改动 layout 与路由权限架构；复用了既有的 `AppPageHeader`、`AppCard`、`AppButton`、`DictTag`、`Pagination`、`RightToolbar`、`useDict`、`modal`、`parseTime`、`resetForm`、`addDateRange`、`download`、`tab`、`checkPermi`。

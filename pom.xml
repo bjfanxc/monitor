@@ -4,14 +4,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	
-    <groupId>com.ruoyi</groupId>
-    <artifactId>monitor</artifactId>
+    <groupId>com.xinrun</groupId>
+    <artifactId>xinrun-monitor</artifactId>
     <version>3.9.2</version>
 
     <description>监控管理系统</description>
     
     <properties>
-        <ruoyi.version>3.9.2</ruoyi.version>
+        <xinrun.version>3.9.2</xinrun.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
@@ -135,41 +135,41 @@
 
             <!-- 定时任务-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-quartz</artifactId>
-                <version>${ruoyi.version}</version>
+                <groupId>com.xinrun</groupId>
+                <artifactId>xinrun-quartz</artifactId>
+                <version>${xinrun.version}</version>
             </dependency>
 
             <!-- 核心模块-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-framework</artifactId>
-                <version>${ruoyi.version}</version>
+                <groupId>com.xinrun</groupId>
+                <artifactId>xinrun-framework</artifactId>
+                <version>${xinrun.version}</version>
             </dependency>
 
             <!-- 系统模块-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-system</artifactId>
-                <version>${ruoyi.version}</version>
+                <groupId>com.xinrun</groupId>
+                <artifactId>xinrun-system</artifactId>
+                <version>${xinrun.version}</version>
             </dependency>
 
             <!-- 通用工具-->
             <dependency>
-                <groupId>com.ruoyi</groupId>
-                <artifactId>ruoyi-common</artifactId>
-                <version>${ruoyi.version}</version>
+                <groupId>com.xinrun</groupId>
+                <artifactId>xinrun-common</artifactId>
+                <version>${xinrun.version}</version>
             </dependency>
 
         </dependencies>
     </dependencyManagement>
 
     <modules>
-        <module>ruoyi-admin</module>
-        <module>ruoyi-framework</module>
-        <module>ruoyi-system</module>
-        <module>ruoyi-quartz</module>
-        <module>ruoyi-common</module>
+        <module>xinrun-admin</module>
+        <module>xinrun-framework</module>
+        <module>xinrun-system</module>
+        <module>xinrun-quartz</module>
+        <module>xinrun-common</module>
     </modules>
     <packaging>pom</packaging>
 

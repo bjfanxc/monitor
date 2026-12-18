@@ -1,0 +1,2 @@
+Application Version: ${xinrun.version}
+Spring Boot Version: ${spring-boot.version}

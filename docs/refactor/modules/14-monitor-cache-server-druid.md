@@ -6,12 +6,12 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/api/monitor/cache.ts`（新增）
-- `frontend-v3/src/api/monitor/server.ts`（新增）
-- `frontend-v3/src/views/monitor/cache/index.vue`（新增）
-- `frontend-v3/src/views/monitor/cache/list.vue`（新增）
-- `frontend-v3/src/views/monitor/server/index.vue`（新增）
-- `frontend-v3/src/views/monitor/druid/index.vue`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
 - 复用但未修改：`src/components/iFrame/index.vue`、`echarts`
 
 ## 核心实现说明

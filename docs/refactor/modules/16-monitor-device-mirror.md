@@ -6,12 +6,12 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/api/monitor/device.ts`（新增）
-- `frontend-v3/src/api/monitor/mirror.ts`（新增）
-- `frontend-v3/src/views/monitor/device/index.vue`（新增）
-- `frontend-v3/src/views/monitor/mirror/index.vue`（新增）
-- `frontend-v3/src/views/monitor/mirror/MirrorTile.vue`（新增）
-- `frontend-v3/src/views/monitor/mirror/player.ts`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
 
 ## 核心实现说明
 

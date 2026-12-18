@@ -6,18 +6,18 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/api/monitor/job.ts`（新增）
-- `frontend-v3/src/api/monitor/jobLog.ts`（新增）
-- `frontend-v3/src/api/monitor/operlog.ts`（新增）
-- `frontend-v3/src/api/monitor/logininfor.ts`（新增）
-- `frontend-v3/src/api/monitor/online.ts`（新增）
-- `frontend-v3/src/views/monitor/job/index.vue`（新增）
-- `frontend-v3/src/views/monitor/job/detail.vue`（新增）
-- `frontend-v3/src/views/monitor/job/log.vue`（新增）
-- `frontend-v3/src/views/monitor/operlog/index.vue`（新增）
-- `frontend-v3/src/views/monitor/operlog/detail.vue`（新增）
-- `frontend-v3/src/views/monitor/logininfor/index.vue`（新增）
-- `frontend-v3/src/views/monitor/online/index.vue`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
 - 复用但未修改：`src/components/Pagination`、`src/components/RightToolbar`、`src/components/Crontab`、`src/components/DictTag`、`src/composables/useDict`、`src/utils/request`（`download`）、`src/utils/modal`
 
 ## 核心实现说明

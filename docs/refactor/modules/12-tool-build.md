@@ -6,22 +6,22 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/views/tool/build/index.vue`（新增）
-- `frontend-v3/src/views/tool/build/RightPanel.vue`（新增）
-- `frontend-v3/src/views/tool/build/DraggableItem.vue`（新增）
-- `frontend-v3/src/views/tool/build/CodeTypeDialog.vue`（新增）
-- `frontend-v3/src/views/tool/build/IconsDialog.vue`（新增）
-- `frontend-v3/src/views/tool/build/TreeNodeDialog.vue`（新增）
-- `frontend-v3/src/utils/generator/config.ts`（新增）
-- `frontend-v3/src/utils/generator/css.ts`（新增）
-- `frontend-v3/src/utils/generator/drawingDefault.ts`（新增）
-- `frontend-v3/src/utils/generator/html.ts`（新增）
-- `frontend-v3/src/utils/generator/icons.ts`（新增）
-- `frontend-v3/src/utils/generator/js.ts`（新增）
-- `frontend-v3/src/utils/generator/render.ts`（新增）
-- `frontend-v3/src/utils/generator/types.ts`（新增）
-- `frontend-v3/src/utils/generator/utils.ts`（新增）
-- `frontend-v3/package.json` / `package-lock.json`：新增已授权依赖 `sortablejs`、`@types/sortablejs`、`vuedraggable`、`js-beautify`、`@types/js-beautify`
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui` / `package-lock.json`：新增已授权依赖 `sortablejs`、`@types/sortablejs`、`vuedraggable`、`js-beautify`、`@types/js-beautify`
 
 ## 核心实现说明
 

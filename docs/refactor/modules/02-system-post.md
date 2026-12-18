@@ -1,9 +1,9 @@
 # 业务模块迁移报告 02：系统管理 - 岗位管理
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/post/index.vue`（Vue2 + Element UI）
-- 新页面：`frontend-v3/src/views/system/post/index.vue`（Vue3 + Element Plus + TypeScript）
-- 路由：后端菜单 `component: "system/post"` → `frontend-v3/src/views/system/post/index.vue`
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI）
+- 新页面：`../../../admin-ui`（Vue3 + Element Plus + TypeScript）
+- 路由：后端菜单 `component: "system/post"` → `../../../admin-ui`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 
 ---
@@ -12,9 +12,9 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/post.ts` | 新建 | 新增岗位模块 API 与 TypeScript 类型定义，接口路径/方法/参数与原 `api/system/post.js` 一致 |
-| `frontend-v3/src/views/system/post/index.vue` | 新建 | 岗位管理页面完整迁移 |
-| `frontend-v3/src/components/RightToolbar/index.vue` | 修改 | 修复既有模板内联 `@change` 处理器隐式 `any` 导致的 `vue-tsc` 报错（仅补参数类型注解，无运行时改动） |
+| `../../../admin-ui` | 新建 | 新增岗位模块 API 与 TypeScript 类型定义，接口路径/方法/参数与原 `api/system/post.js` 一致 |
+| `../../../admin-ui` | 新建 | 岗位管理页面完整迁移 |
+| `../../../admin-ui` | 修改 | 修复既有模板内联 `@change` 处理器隐式 `any` 导致的 `vue-tsc` 报错（仅补参数类型注解，无运行时改动） |
 | `docs/refactor/modules/02-system-post.md` | 新建 | 本迁移报告 |
 
 未修改后端接口、未新增/升级依赖、未改动路由与权限架构、未影响其他业务页面。
@@ -82,7 +82,7 @@
 | `npm run lint` | exit 0，通过（0 error / 0 warning） |
 | `npm run build` | exit 0，通过（`vue-tsc` + `vite build`） |
 
-说明：首次 `npm run build` 因既有的 `RightToolbar/index.vue` 第 261 行模板内联 `@change` 参数隐式 `any` 失败（TypeScript 报错与本模块无关），已补充参数类型注解后通过；另因本地 `frontend-v3/node_modules` 不存在，先执行了 `npm ci` 按 lockfile 安装依赖，未改动 `package.json`/`package-lock.json`。
+说明：首次 `npm run build` 因既有的 `RightToolbar/index.vue` 第 261 行模板内联 `@change` 参数隐式 `any` 失败（TypeScript 报错与本模块无关），已补充参数类型注解后通过；另因本地 `../../../admin-ui` 不存在，先执行了 `npm ci` 按 lockfile 安装依赖，未改动 `package.json`/`package-lock.json`。
 
 ### 2. 自动化浏览器验证（实测）
 

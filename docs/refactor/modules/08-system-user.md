@@ -1,8 +1,8 @@
 # 业务模块迁移报告 08：系统管理 - 用户管理
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/user/index.vue`（Vue2 + Element UI，含 `view.vue` 详情抽屉、`authRole.vue` 分配角色）
-- 新页面：`frontend-v3/src/views/system/user/index.vue`（本地组件 `view.vue`、`authRole.vue`）
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI，含 `view.vue` 详情抽屉、`authRole.vue` 分配角色）
+- 新页面：`../../../admin-ui`（本地组件 `view.vue`、`authRole.vue`）
 - 路由：后端菜单 `component: "system/user/index"` → `/system/user`；分配角色 `component: "system/user/authRole"` → `/system/user-auth/role/:userId`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 - 范围说明：个人中心 `profile/*` 页面按要求暂不迁移，属于本模块遗留项（`src/api/system/user.ts` 已保留对应 API 函数供后续复用）。
@@ -13,11 +13,11 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/user.ts` | 新建 | 用户管理 API 与类型定义（`listUser/getUser/addUser/updateUser/delUser/resetUserPwd/changeUserStatus/getUserProfile/updateUserProfile/updateUserPwd/uploadAvatar/getAuthRole/updateAuthRole/deptTreeSelect`），接口路径/方法/参数与原 `api/system/user.js` 一致 |
-| `frontend-v3/src/views/system/user/index.vue` | 新建 | 用户管理页面完整迁移（部门树/查询/列表/分页/详情抽屉/新增/修改/重置密码/分配角色跳转/状态切换/删除/导入/导出/权限控制） |
-| `frontend-v3/src/views/system/user/view.vue` | 新建 | 用户信息详情抽屉迁移（基本信息 + 其他信息，岗位/角色/性别/状态展示） |
-| `frontend-v3/src/views/system/user/authRole.vue` | 新建 | 分配角色页面迁移（基本信息禁用回显/角色表格勾选与禁用/行点击切换/提交/返回） |
-| `frontend-v3/src/components/ExcelImportDialog/index.vue` | 修改 | 修复上传地址未携带 `updateSupport` 参数的问题：`uploadUrl` 改为计算属性 `${baseUrl}${action}?updateSupport=${updateSupport ? 1 : 0}`，与原 Vue2 组件 `this.action + '?updateSupport=' + (this.updateSupport ? 1 : 0)` 对齐 |
+| `../../../admin-ui` | 新建 | 用户管理 API 与类型定义（`listUser/getUser/addUser/updateUser/delUser/resetUserPwd/changeUserStatus/getUserProfile/updateUserProfile/updateUserPwd/uploadAvatar/getAuthRole/updateAuthRole/deptTreeSelect`），接口路径/方法/参数与原 `api/system/user.js` 一致 |
+| `../../../admin-ui` | 新建 | 用户管理页面完整迁移（部门树/查询/列表/分页/详情抽屉/新增/修改/重置密码/分配角色跳转/状态切换/删除/导入/导出/权限控制） |
+| `../../../admin-ui` | 新建 | 用户信息详情抽屉迁移（基本信息 + 其他信息，岗位/角色/性别/状态展示） |
+| `../../../admin-ui` | 新建 | 分配角色页面迁移（基本信息禁用回显/角色表格勾选与禁用/行点击切换/提交/返回） |
+| `../../../admin-ui` | 修改 | 修复上传地址未携带 `updateSupport` 参数的问题：`uploadUrl` 改为计算属性 `${baseUrl}${action}?updateSupport=${updateSupport ? 1 : 0}`，与原 Vue2 组件 `this.action + '?updateSupport=' + (this.updateSupport ? 1 : 0)` 对齐 |
 | `docs/refactor/modules/08-system-user.md` | 新建 | 本迁移报告 |
 
 未修改原 Vue2 项目、未修改后端接口、未新增/升级依赖、未改动 layout 与路由权限架构；复用了既有的 `AppPageHeader`、`AppCard`、`AppButton`、`TreePanel`、`TreeSelect`、`ExcelImportDialog`、`Pagination`、`RightToolbar`、`useDict`、`modal`、`parseTime`、`resetForm`、`addDateRange`、`parseStrEmpty`、`download`、`tab`、`checkPermi`/`v-hasPermi`。

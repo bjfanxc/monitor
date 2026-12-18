@@ -1,9 +1,9 @@
 # 业务模块迁移报告 01：系统管理 - 参数配置
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/config/index.vue`（Vue2 + Element UI）
-- 新页面：`frontend-v3/src/views/system/config/index.vue`（Vue3 + Element Plus + TypeScript）
-- 路由：后端菜单 `component: "system/config"` → `frontend-v3/src/views/system/config/index.vue`
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI）
+- 新页面：`../../../admin-ui`（Vue3 + Element Plus + TypeScript）
+- 路由：后端菜单 `component: "system/config"` → `../../../admin-ui`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 
 ---
@@ -12,9 +12,9 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/config.ts` | 修改 | 保留全部接口路径、HTTP 方法、参数与返回结构，补充 TypeScript 类型定义 |
-| `frontend-v3/src/views/system/config/index.vue` | 新建 | 参数配置页面完整迁移 |
-| `frontend-v3/src/styles/element-plus-overlays.scss` | 修改 | 弹窗增加 `max-width: calc(100vw - 32px)`，防止小屏横向溢出 |
+| `../../../admin-ui` | 修改 | 保留全部接口路径、HTTP 方法、参数与返回结构，补充 TypeScript 类型定义 |
+| `../../../admin-ui` | 新建 | 参数配置页面完整迁移 |
+| `../../../admin-ui` | 修改 | 弹窗增加 `max-width: calc(100vw - 32px)`，防止小屏横向溢出 |
 | `docs/refactor/modules/01-system-config.md` | 新建 | 本迁移报告 |
 
 未修改后端接口、未新增/升级依赖、未改动路由与权限架构。

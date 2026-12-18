@@ -1,8 +1,8 @@
 # 业务模块迁移报告 04：系统管理 - 部门管理
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/dept/index.vue`（Vue2 + Element UI，树形表格）
-- 新页面：`frontend-v3/src/views/system/dept/index.vue`
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI，树形表格）
+- 新页面：`../../../admin-ui`
 - 路由：后端菜单 `component: "system/dept/index"` → `/system/dept`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 
@@ -12,8 +12,8 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/dept.ts` | 新建 | 部门 API 与类型定义（`listDept/listDeptExcludeChild/getDept/addDept/updateDept/updateDeptSort/delDept`），接口路径/方法/参数与原 `api/system/dept.js` 一致 |
-| `frontend-v3/src/views/system/dept/index.vue` | 新建 | 部门管理页面完整迁移（树形表格、查询、新增/行内新增、修改、删除、保存排序、展开/折叠、RightToolbar、表单校验） |
+| `../../../admin-ui` | 新建 | 部门 API 与类型定义（`listDept/listDeptExcludeChild/getDept/addDept/updateDept/updateDeptSort/delDept`），接口路径/方法/参数与原 `api/system/dept.js` 一致 |
+| `../../../admin-ui` | 新建 | 部门管理页面完整迁移（树形表格、查询、新增/行内新增、修改、删除、保存排序、展开/折叠、RightToolbar、表单校验） |
 | `docs/refactor/modules/04-system-dept.md` | 新建 | 本迁移报告 |
 
 未修改原 Vue2 项目、未修改后端接口、未新增/升级依赖、未改动路由与权限架构、未影响其他业务页面。

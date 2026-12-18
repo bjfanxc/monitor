@@ -1,8 +1,8 @@
 # 业务模块迁移报告 06：系统管理 - 通知公告
 
 - 迁移日期：2026-12-16
-- 原页面：`monitor-ui/src/views/system/notice/index.vue`（Vue2 + Element UI，含 `ReadUsers.vue` 与 `layout/components/HeaderNotice/DetailView.vue`）
-- 新页面：`frontend-v3/src/views/system/notice/index.vue`（本地组件 `DetailView.vue`、`ReadUsers.vue`）
+- 原页面：`../../../admin-ui-vue2`（Vue2 + Element UI，含 `ReadUsers.vue` 与 `layout/components/HeaderNotice/DetailView.vue`）
+- 新页面：`../../../admin-ui`（本地组件 `DetailView.vue`、`ReadUsers.vue`）
 - 路由：后端菜单 `component: "system/notice/index"` → `/system/notice`
 - 状态：**已完成本模块迁移与自动化浏览器验证，等待确认后继续下一个模块**
 
@@ -12,10 +12,10 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/notice.ts` | 新建 | 通知公告 API 与类型定义（`listNotice/getNotice/addNotice/updateNotice/delNotice/listNoticeTop/markNoticeRead/markNoticeReadAll/listNoticeReadUsers`），接口路径/方法/参数与原 `api/system/notice.js` 一致 |
-| `frontend-v3/src/views/system/notice/index.vue` | 新建 | 通知公告管理页面完整迁移（查询/列表/分页/新增/修改/删除/详情入口/已读用户入口/富文本编辑/表单校验/权限控制） |
-| `frontend-v3/src/views/system/notice/DetailView.vue` | 新建 | 公告详情抽屉本地组件（替代原 `HeaderNotice/DetailView.vue`，保留 `open(payload)` 调用约定） |
-| `frontend-v3/src/views/system/notice/ReadUsers.vue` | 新建 | 已读用户弹窗本地组件（搜索、列表、分页、已读统计） |
+| `../../../admin-ui` | 新建 | 通知公告 API 与类型定义（`listNotice/getNotice/addNotice/updateNotice/delNotice/listNoticeTop/markNoticeRead/markNoticeReadAll/listNoticeReadUsers`），接口路径/方法/参数与原 `api/system/notice.js` 一致 |
+| `../../../admin-ui` | 新建 | 通知公告管理页面完整迁移（查询/列表/分页/新增/修改/删除/详情入口/已读用户入口/富文本编辑/表单校验/权限控制） |
+| `../../../admin-ui` | 新建 | 公告详情抽屉本地组件（替代原 `HeaderNotice/DetailView.vue`，保留 `open(payload)` 调用约定） |
+| `../../../admin-ui` | 新建 | 已读用户弹窗本地组件（搜索、列表、分页、已读统计） |
 | `docs/refactor/modules/06-system-notice.md` | 新建 | 本迁移报告 |
 
 未修改原 Vue2 项目、未修改后端接口、未新增/升级依赖、未改动 layout 与路由权限架构；复用了既有的 `Editor`、`DictTag`、`Pagination`、`RightToolbar`、`AppButton`、`AppCard`、`AppPageHeader`、`useDict`、`modal`、`parseTime`、`resetForm`。

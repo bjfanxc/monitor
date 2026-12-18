@@ -6,8 +6,8 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/views/tool/swagger/index.vue`（新增）
-- 复用 `frontend-v3/src/components/iFrame/index.vue`（未修改）
+- `../../../admin-ui`（新增）
+- 复用 `../../../admin-ui`（未修改）
 
 ## 核心实现说明
 

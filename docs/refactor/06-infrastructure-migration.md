@@ -1,7 +1,7 @@
 # 06 基础设施迁移报告（Vue2 → Vue3）
 
-- 迁移基准：`monitor-ui/`（原若依 Vue2 项目，唯一业务依据）
-- 迁移目标：`frontend-v3/`
+- 迁移基准：`../../admin-ui-vue2`（原若依 Vue2 项目，唯一业务依据）
+- 迁移目标：`../../admin-ui`
 - 约束：不改后端接口地址与参数格式、不改 Token 认证机制、保留权限标识和菜单数据结构、保留原有业务行为；不新增第三方依赖（NProgress / file-saver / screenfull / sortablejs 均以原生能力替代）。
 - 阶段结论：六类基础设施已迁移完成并通过类型检查、Lint、生产构建与基础浏览器冒烟验证；业务页面尚未迁移，动态路由中指向未迁移页面的组件会回退到 404 并输出告警。按要求在此暂停后续业务迁移。
 
@@ -11,87 +11,87 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/utils/auth.ts` | 保持原项目 Cookie 名 `Admin-Token` 的 Token 读写实现（`js-cookie`） |
-| `frontend-v3/src/api/auth.ts` | `/login`、`/register`、`/getInfo`、`/unlockscreen`、`/logout`、`/captchaImage`（timeout 20000） |
-| `frontend-v3/src/api/menu.ts` | `/getRouters` 动态菜单接口与 `RouterMenu` 类型 |
-| `frontend-v3/src/stores/user.ts` | 用户 / Token 状态：login、getInfo、logout、fedLogOut、resetState；头像拼接 `BASE_API`，空头像默认 `profile.jpg`，roles 为空默认 `['ROLE_DEFAULT']` |
-| `frontend-v3/src/utils/request.ts` | 401 登录过期统一弹窗、退出并跳转 `/index` |
-| `frontend-v3/src/views/login/index.vue` | 登录页（验证码开关、失败刷新验证码、redirect 跳转） |
-| `frontend-v3/src/assets/images/profile.jpg` | 自原项目复制的默认头像 |
+| `../../admin-ui` | 保持原项目 Cookie 名 `Admin-Token` 的 Token 读写实现（`js-cookie`） |
+| `../../admin-ui` | `/login`、`/register`、`/getInfo`、`/unlockscreen`、`/logout`、`/captchaImage`（timeout 20000） |
+| `../../admin-ui` | `/getRouters` 动态菜单接口与 `RouterMenu` 类型 |
+| `../../admin-ui` | 用户 / Token 状态：login、getInfo、logout、fedLogOut、resetState；头像拼接 `BASE_API`，空头像默认 `profile.jpg`，roles 为空默认 `['ROLE_DEFAULT']` |
+| `../../admin-ui` | 401 登录过期统一弹窗、退出并跳转 `/index` |
+| `../../admin-ui` | 登录页（验证码开关、失败刷新验证码、redirect 跳转） |
+| `../../admin-ui` | 自原项目复制的默认头像 |
 
 ### 2. 请求封装
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/utils/request.ts` | Axios 实例（`VITE_APP_BASE_API`、timeout 10000、JSON 头）；请求/响应拦截器；GET 参数通过 `tansParams` 拼接；POST/PUT 防重复提交（sessionStorage `sessionObj`、间隔 1000ms、5MB 限制）；`isToken: false` / `repeatSubmit: false` 支持；blob/arraybuffer 直返；错误码 401/500/601/其它；网络错误映射；`download(url, params, filename, config)` 与 `request<T>` |
-| `frontend-v3/src/utils/cache.ts` | `createCache` 封装 sessionStorage / localStorage（set/get/setJSON/getJSON/remove） |
-| `frontend-v3/src/utils/errorCode.ts` | 401/403/404/default 错误码文案 |
-| `frontend-v3/src/utils/ruoyi.ts` | `blobValidate`、`tansParams` 等请求相关工具 |
-| `frontend-v3/src/components/FileUpload/index.vue` | 文件上传组件：默认 `/common/upload`、Bearer Token、数量/大小/类型校验、逗号文件名校验、成功码 200 取 `fileName`、v-model（`modelValue` 兼容 `value`）、原生拖拽排序 |
-| `frontend-v3/src/utils/download.ts` | 下载插件：`name` / `resource` / `zip` / `saveAs` / `printErrMsg`，保留 `/common/download`、`/common/download/resource` 接口与 `download-filename` 响应头解析 |
+| `../../admin-ui` | Axios 实例（`VITE_APP_BASE_API`、timeout 10000、JSON 头）；请求/响应拦截器；GET 参数通过 `tansParams` 拼接；POST/PUT 防重复提交（sessionStorage `sessionObj`、间隔 1000ms、5MB 限制）；`isToken: false` / `repeatSubmit: false` 支持；blob/arraybuffer 直返；错误码 401/500/601/其它；网络错误映射；`download(url, params, filename, config)` 与 `request<T>` |
+| `../../admin-ui` | `createCache` 封装 sessionStorage / localStorage（set/get/setJSON/getJSON/remove） |
+| `../../admin-ui` | 401/403/404/default 错误码文案 |
+| `../../admin-ui` | `blobValidate`、`tansParams` 等请求相关工具 |
+| `../../admin-ui` | 文件上传组件：默认 `/common/upload`、Bearer Token、数量/大小/类型校验、逗号文件名校验、成功码 200 取 `fileName`、v-model（`modelValue` 兼容 `value`）、原生拖拽排序 |
+| `../../admin-ui` | 下载插件：`name` / `resource` / `zip` / `saveAs` / `printErrMsg`，保留 `/common/download`、`/common/download/resource` 接口与 `download-filename` 响应头解析 |
 
 ### 3. 路由系统
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/router/index.ts` | Vue Router 4（history 模式、scrollBehavior） |
-| `frontend-v3/src/router/routes.ts` | 静态路由 `/redirect`、`/login`、`/404`、`/401`、`/`→`/dashboard`、兼容重定向 `/index`→`/dashboard`；`dynamicRoutes` 5 条（保留原路径与权限标识） |
-| `frontend-v3/src/types/router.d.ts` | `RouteMeta` 扩展（title/icon/permissions/roles/noCache/affix/link 等） |
-| `frontend-v3/src/permission.ts` | 全局路由守卫：进度条、白名单 `['/login','/register']`、无 Token 跳转登录并携带 redirect、有 Token 时拉取用户信息与动态路由、失败清理并回首页、动态标题、afterEach 结束进度条 |
-| `frontend-v3/src/views/redirect/index.vue` | 刷新中转页，读取 `params.path` 与 `query` 后 replace |
-| `frontend-v3/src/views/error/404.vue` | 404 页面 |
-| `frontend-v3/src/views/error/401.vue` | 401 无权限页（保留原返回逻辑与文案） |
-| `frontend-v3/src/utils/progress.ts` | 轻量顶部进度条（替代 NProgress） |
-| `frontend-v3/src/layout/index.vue` | Layout：动态侧边菜单、折叠、退出登录、KeepAlive 路由缓存、标签页状态采集（visited/cached/iframe、affix、持久化恢复）、`/dashboard` 缓存 |
+| `../../admin-ui` | Vue Router 4（history 模式、scrollBehavior） |
+| `../../admin-ui` | 静态路由 `/redirect`、`/login`、`/404`、`/401`、`/`→`/dashboard`、兼容重定向 `/index`→`/dashboard`；`dynamicRoutes` 5 条（保留原路径与权限标识） |
+| `../../admin-ui` | `RouteMeta` 扩展（title/icon/permissions/roles/noCache/affix/link 等） |
+| `../../admin-ui` | 全局路由守卫：进度条、白名单 `['/login','/register']`、无 Token 跳转登录并携带 redirect、有 Token 时拉取用户信息与动态路由、失败清理并回首页、动态标题、afterEach 结束进度条 |
+| `../../admin-ui` | 刷新中转页，读取 `params.path` 与 `query` 后 replace |
+| `../../admin-ui` | 404 页面 |
+| `../../admin-ui` | 401 无权限页（保留原返回逻辑与文案） |
+| `../../admin-ui` | 轻量顶部进度条（替代 NProgress） |
+| `../../admin-ui` | Layout：动态侧边菜单、折叠、退出登录、KeepAlive 路由缓存、标签页状态采集（visited/cached/iframe、affix、持久化恢复）、`/dashboard` 缓存 |
 
 ### 4. 权限系统
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/utils/permission.ts` | `checkPermi/checkRole`、`hasPermiOr/hasPermiAnd/hasRoleOr/hasRoleAnd`（`*:*:*` 与 `admin` 超级权限） |
-| `frontend-v3/src/directives/permission.ts` | `v-hasPermi`、`v-hasRole` 指令（不满足时移除元素，非法值抛错） |
-| `frontend-v3/src/directives/index.ts` | 指令注册 |
-| `frontend-v3/src/stores/permission.ts` | 动态路由生成：`getRouters` 菜单深拷贝、`filterAsyncRouter`、`filterChildren`、`filterDynamicRoutes`、`addRoute` + 清理重注册、catch-all → `/404`、`routes/sidebarRouters/defaultRoutes/topbarRouters`、`resetRoutes`、`import.meta.glob` 路由懒加载 |
-| `frontend-v3/src/layout/components/SidebarMenuItem.vue` | 递归动态菜单：hidden 过滤、单子菜单折叠、图标映射、外链/内部 query、`meta.link` 外链打开 |
-| `frontend-v3/src/components/ParentView/index.vue` | `ParentView` 透传路由出口 |
-| `frontend-v3/src/layout/components/InnerLink/index.vue` | `InnerLink` iframe 容器（读取 `meta.link`） |
+| `../../admin-ui` | `checkPermi/checkRole`、`hasPermiOr/hasPermiAnd/hasRoleOr/hasRoleAnd`（`*:*:*` 与 `admin` 超级权限） |
+| `../../admin-ui` | `v-hasPermi`、`v-hasRole` 指令（不满足时移除元素，非法值抛错） |
+| `../../admin-ui` | 指令注册 |
+| `../../admin-ui` | 动态路由生成：`getRouters` 菜单深拷贝、`filterAsyncRouter`、`filterChildren`、`filterDynamicRoutes`、`addRoute` + 清理重注册、catch-all → `/404`、`routes/sidebarRouters/defaultRoutes/topbarRouters`、`resetRoutes`、`import.meta.glob` 路由懒加载 |
+| `../../admin-ui` | 递归动态菜单：hidden 过滤、单子菜单折叠、图标映射、外链/内部 query、`meta.link` 外链打开 |
+| `../../admin-ui` | `ParentView` 透传路由出口 |
+| `../../admin-ui` | `InnerLink` iframe 容器（读取 `meta.link`） |
 
 ### 5. 状态管理（Vuex → Pinia）
 
 | 文件 | 原 Vuex 模块 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/stores/user.ts` | `user.js` | token/id/name/nickName/avatar/roles/permissions/密码状态 |
-| `frontend-v3/src/stores/permission.ts` | `permission.js` | 路由与菜单状态 |
-| `frontend-v3/src/stores/dict.ts` | `dict.js` | Map 字典缓存 |
-| `frontend-v3/src/stores/tagsView.ts` | `tagsView.js` | visitedViews/cachedViews/iframeViews，增删/关闭左右/其他/全部、持久化（`tags-view-visited`，仅非 affix） |
-| `frontend-v3/src/stores/app.ts` | `app.js` | 侧栏折叠、设备、尺寸，持久化 `sidebarStatus`/`size` |
-| `frontend-v3/src/stores/settings.ts` | `settings.js` | 全局配置（含 theme），初始化读取 `layout-setting`，`changeSetting`/`setTitle` |
-| `frontend-v3/src/settings.ts` | `settings.js` 默认值 | 补充 `theme: '#409EFF'` 等 |
-| `frontend-v3/src/utils/dynamicTitle.ts` | `utils/dynamicTitle.js` | 动态标题组合式函数 |
-| `frontend-v3/src/stores/index.ts` | — | Pinia 实例 |
+| `../../admin-ui` | `user.js` | token/id/name/nickName/avatar/roles/permissions/密码状态 |
+| `../../admin-ui` | `permission.js` | 路由与菜单状态 |
+| `../../admin-ui` | `dict.js` | Map 字典缓存 |
+| `../../admin-ui` | `tagsView.js` | visitedViews/cachedViews/iframeViews，增删/关闭左右/其他/全部、持久化（`tags-view-visited`，仅非 affix） |
+| `../../admin-ui` | `app.js` | 侧栏折叠、设备、尺寸，持久化 `sidebarStatus`/`size` |
+| `../../admin-ui` | `settings.js` | 全局配置（含 theme），初始化读取 `layout-setting`，`changeSetting`/`setTitle` |
+| `../../admin-ui` | `settings.js` 默认值 | 补充 `theme: '#409EFF'` 等 |
+| `../../admin-ui` | `utils/dynamicTitle.js` | 动态标题组合式函数 |
+| `../../admin-ui` | — | Pinia 实例 |
 
 ### 6. 若依工具函数与组合式封装
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/utils/ruoyi.ts` | `parseTime`、`resetForm`、`addDateRange`、`selectDictLabel`、`selectDictLabels`、`sprintf`、`parseStrEmpty`、`mergeRecursive`、`handleTree`、`tansParams`、`getNormalPath`、`blobValidate` |
-| `frontend-v3/src/utils/validate.ts` | `isPathMatch/isEmpty/isHttp/isExternal/validUsername/validURL/validEmail/...` |
-| `frontend-v3/src/utils/cache.ts` | 本地/会话缓存 |
-| `frontend-v3/src/utils/modal.ts` | `this.$modal` 的 Vue3 模块化替代（消息、通知、确认、Loading） |
-| `frontend-v3/src/utils/tab.ts` | 原 `plugins/tab.js` 的 Vue3 替代：`refreshPage/closeOpenPage/closePage/closeAllPage/closeLeftPage/closeRightPage/closeOtherPage/openPage/updatePage` |
-| `frontend-v3/src/utils/download.ts` | 原 `plugins/download.js` 的 Vue3 替代 |
-| `frontend-v3/src/composables/useFullscreen.ts` | 原生 Fullscreen API 组合式函数（替代 `screenfull`） |
-| `frontend-v3/src/composables/useDict.ts` | 字典加载/转换组合式函数（缓存优先、按类型加载） |
-| `frontend-v3/src/types/dict.ts` | 字典类型定义 |
-| `frontend-v3/src/components/DictTag/index.vue` | 字典标签组件（options/value/separator/showValue） |
-| `frontend-v3/src/api/system/dict/data.ts` | `/system/dict/data/type/{dictType}` 等字典接口 |
-| `frontend-v3/src/api/system/config.ts` | 配置接口（原项目同路径） |
+| `../../admin-ui` | `parseTime`、`resetForm`、`addDateRange`、`selectDictLabel`、`selectDictLabels`、`sprintf`、`parseStrEmpty`、`mergeRecursive`、`handleTree`、`tansParams`、`getNormalPath`、`blobValidate` |
+| `../../admin-ui` | `isPathMatch/isEmpty/isHttp/isExternal/validUsername/validURL/validEmail/...` |
+| `../../admin-ui` | 本地/会话缓存 |
+| `../../admin-ui` | `this.$modal` 的 Vue3 模块化替代（消息、通知、确认、Loading） |
+| `../../admin-ui` | 原 `plugins/tab.js` 的 Vue3 替代：`refreshPage/closeOpenPage/closePage/closeAllPage/closeLeftPage/closeRightPage/closeOtherPage/openPage/updatePage` |
+| `../../admin-ui` | 原 `plugins/download.js` 的 Vue3 替代 |
+| `../../admin-ui` | 原生 Fullscreen API 组合式函数（替代 `screenfull`） |
+| `../../admin-ui` | 字典加载/转换组合式函数（缓存优先、按类型加载） |
+| `../../admin-ui` | 字典类型定义 |
+| `../../admin-ui` | 字典标签组件（options/value/separator/showValue） |
+| `../../admin-ui` | `/system/dict/data/type/{dictType}` 等字典接口 |
+| `../../admin-ui` | 配置接口（原项目同路径） |
 
 ### 7. 入口与文档
 
 | 文件 | 说明 |
 | --- | --- |
-| `frontend-v3/src/main.ts` | 引入 `@/permission`、指令注册、Element Plus 样式补充 |
+| `../../admin-ui` | 引入 `@/permission`、指令注册、Element Plus 样式补充 |
 | `docs/refactor/06-infrastructure-migration.md` | 本报告 |
 
 ## 二、核心实现对照说明

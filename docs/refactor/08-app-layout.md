@@ -102,22 +102,22 @@ app-layout
 
 新增：
 
-- `frontend-v3/src/layout/components/AppSidebar.vue`
-- `frontend-v3/src/layout/components/AppTopbar.vue`
-- `frontend-v3/src/layout/components/AppBreadcrumb.vue`
-- `frontend-v3/src/layout/components/AppTagsView.vue`
-- `frontend-v3/src/layout/components/AppMain.vue`
-- `frontend-v3/src/layout/components/AppUserMenu.vue`
-- `frontend-v3/src/layout/components/AppSettings.vue`
-- `frontend-v3/src/layout/utils/menu.ts`
-- `frontend-v3/src/layout/utils/menuIcon.ts`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
+- `../../admin-ui`
 - `docs/refactor/08-app-layout.md`
 
 修改：
 
-- `frontend-v3/src/layout/index.vue`：重写为 AppLayout 容器（保留原 affix 标签收集、移动端监听、路由写入标签页逻辑）
-- `frontend-v3/src/layout/components/SidebarMenuItem.vue`：复用菜单工具与 Lucide 图标，保留若依跳转逻辑
-- `frontend-v3/src/stores/settings.ts`：新增 `resetSettings()`
+- `../../admin-ui`：重写为 AppLayout 容器（保留原 affix 标签收集、移动端监听、路由写入标签页逻辑）
+- `../../admin-ui`：复用菜单工具与 Lucide 图标，保留若依跳转逻辑
+- `../../admin-ui`：新增 `resetSettings()`
 
 未修改：
 

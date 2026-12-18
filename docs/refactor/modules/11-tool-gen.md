@@ -6,14 +6,14 @@
 
 ## 修改文件清单
 
-- `frontend-v3/src/api/tool/gen.ts`（新增）：代码生成全部接口封装
-- `frontend-v3/src/views/tool/gen/index.vue`（新增）
-- `frontend-v3/src/views/tool/gen/editTable.vue`（新增）
-- `frontend-v3/src/views/tool/gen/importTable.vue`（新增）
-- `frontend-v3/src/views/tool/gen/createTable.vue`（新增）
-- `frontend-v3/src/views/tool/gen/basicInfoForm.vue`（新增）
-- `frontend-v3/src/views/tool/gen/genInfoForm.vue`（新增）
-- `frontend-v3/package.json` / `package-lock.json`：新增 `highlight.js`（代码预览高亮，已获授权）
+- `../../../admin-ui`（新增）：代码生成全部接口封装
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui`（新增）
+- `../../../admin-ui` / `package-lock.json`：新增 `highlight.js`（代码预览高亮，已获授权）
 - 复用但未修改：`src/components/RightToolbar/index.vue`、`src/components/Pagination`、`src/utils/request.ts`（`download`）、`src/composables/useDict.ts`、`DictTag`、`AppPageHeader`/`AppCard`/`AppButton`
 
 ## 核心实现说明

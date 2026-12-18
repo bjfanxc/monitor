@@ -1,6 +1,6 @@
 # 09 公共组件迁移（Vue2 → Vue3 + Element Plus）
 
-本阶段以 `monitor-ui/src/components` 实际存在的公共组件为基准，迁移到 `frontend-v3/src/components`，统一使用 Vue 3 `<script setup lang="ts">` + Composition API + TypeScript Props/Emits + Element Plus，并保留原调用方式、接口参数、业务校验与交互行为。
+本阶段以 `../../admin-ui-vue2` 实际存在的公共组件为基准，迁移到 `../../admin-ui`，统一使用 Vue 3 `<script setup lang="ts">` + Composition API + TypeScript Props/Emits + Element Plus，并保留原调用方式、接口参数、业务校验与交互行为。
 
 ## 一、迁移原则
 

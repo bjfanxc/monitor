@@ -2,9 +2,9 @@
 
 - 状态：已完成（待确认）
 - 迁移日期：2026-12-16
-- 原 Vue2 页面：`monitor-ui/src/views/system/user/profile/`
+- 原 Vue2 页面：`../../../admin-ui-vue2`
   - `index.vue`、`userInfo.vue`、`resetPwd.vue`、`userAvatar.vue`
-- 新 Vue3 页面：`frontend-v3/src/views/system/user/profile/`
+- 新 Vue3 页面：`../../../admin-ui`
   - `index.vue`、`userInfo.vue`、`resetPwd.vue`、`userAvatar.vue`
 - 路由：`/user/profile`（`constantRoutes` 中 `/user` 下隐藏子路由 `profile`）
 
@@ -12,16 +12,16 @@
 
 | 文件 | 类型 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/views/system/user/profile/index.vue` | 新增 | 个人中心页面：左侧个人信息卡片 + 头像，右侧基本资料/修改密码页签 |
-| `frontend-v3/src/views/system/user/profile/userInfo.vue` | 新增 | 基本资料表单、校验、提交更新与关闭页签 |
-| `frontend-v3/src/views/system/user/profile/resetPwd.vue` | 新增 | 修改密码表单、校验、提交与关闭页签 |
-| `frontend-v3/src/views/system/user/profile/userAvatar.vue` | 新增 | 头像展示、头像裁剪弹窗、实时预览、旋转缩放、选择图片与上传 |
-| `frontend-v3/src/router/routes.ts` | 修改 | `constantRoutes` 新增隐藏路由 `/user` → `profile`（name `Profile`，meta 标题“个人中心”） |
-| `frontend-v3/src/layout/components/AppUserMenu.vue` | 修改 | 顶栏用户下拉菜单新增首项“个人中心”，跳转 `/user/profile`（已在该页面时不重复跳转） |
-| `frontend-v3/src/api/system/user.ts` | 修改 | 新增 `UserAvatarResponse`，`uploadAvatar` 返回 `Promise<UserAvatarResponse>` |
-| `frontend-v3/src/types/vue-cropper.d.ts` | 新增 | `vue-cropper` 模块类型声明 |
-| `frontend-v3/src/env.d.ts` | 修改 | 增加 `declare module '*.vue'`，解决 `vue-cropper` 包内 typings 引用 `.vue` 文件的 TS7016 |
-| `frontend-v3/package.json`、`frontend-v3/package-lock.json` | 修改 | 新增依赖 `vue-cropper@1.1.4`（未升级任何已有依赖） |
+| `../../../admin-ui` | 新增 | 个人中心页面：左侧个人信息卡片 + 头像，右侧基本资料/修改密码页签 |
+| `../../../admin-ui` | 新增 | 基本资料表单、校验、提交更新与关闭页签 |
+| `../../../admin-ui` | 新增 | 修改密码表单、校验、提交与关闭页签 |
+| `../../../admin-ui` | 新增 | 头像展示、头像裁剪弹窗、实时预览、旋转缩放、选择图片与上传 |
+| `../../../admin-ui` | 修改 | `constantRoutes` 新增隐藏路由 `/user` → `profile`（name `Profile`，meta 标题“个人中心”） |
+| `../../../admin-ui` | 修改 | 顶栏用户下拉菜单新增首项“个人中心”，跳转 `/user/profile`（已在该页面时不重复跳转） |
+| `../../../admin-ui` | 修改 | 新增 `UserAvatarResponse`，`uploadAvatar` 返回 `Promise<UserAvatarResponse>` |
+| `../../../admin-ui` | 新增 | `vue-cropper` 模块类型声明 |
+| `../../../admin-ui` | 修改 | 增加 `declare module '*.vue'`，解决 `vue-cropper` 包内 typings 引用 `.vue` 文件的 TS7016 |
+| `../../../admin-ui`、`../../../admin-ui` | 修改 | 新增依赖 `vue-cropper@1.1.4`（未升级任何已有依赖） |
 | `docs/refactor/modules/09-system-profile.md` | 新增 | 本迁移报告 |
 
 未修改 Vue2 工程、后端代码与项目整体架构，未删除或覆盖已有业务代码。

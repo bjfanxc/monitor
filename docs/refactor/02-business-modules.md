@@ -2,7 +2,7 @@
 
 ## 1. 说明
 
-- 统计范围：`monitor-ui/src/views` 下全部 `.vue` 页面、`monitor-ui/src/components` 与 `monitor-ui/src/layout` 公共组件。
+- 统计范围：`../../admin-ui-vue2` 下全部 `.vue` 页面、`../../admin-ui-vue2` 与 `../../admin-ui-vue2` 公共组件。
 - 路由归属判定依据：`src/router/index.js` 中的 `constantRoutes`/`dynamicRoutes`（静态可确认）；其余菜单页面由后端 `GET /getRouters` 动态下发并在 `src/store/modules/permission.js` 中按 `component` 路径加载，前端仅能确认视图文件与 API/组件依赖，**具体菜单名称、层级、权限标识以运行时后端菜单数据为准（待确认）**。
 - 所有 API 路径均保持现状审计，不代表迁移时允许修改后端接口；本阶段未做任何改动。
 

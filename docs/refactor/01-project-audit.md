@@ -2,7 +2,7 @@
 
 ## 1. 审计范围与说明
 
-- 审计对象：`monitor-ui/` 前端工程（若依 RuoYi-Vue 风格管理后台）。
+- 审计对象：`../../admin-ui-vue2` 前端工程（若依 RuoYi-Vue 风格管理后台）。
 - 审计方式：只读分析当前仓库源码与配置文件，未修改任何业务代码、未修改后端接口。
 - 审计基线日期：2026-12-15。
 - 说明：本阶段未执行 `npm install`、构建、lint、单测或浏览器运行验证；本文所有结论均来自静态代码阅读。涉及后端动态下发数据（如 `/getRouters` 菜单数据）或第三方库未来版本适配的结论，均标注 **待确认**。
@@ -11,10 +11,10 @@
 
 | 项目 | 值 | 依据 |
 | --- | --- | --- |
-| 包名 | `ruoyi` | `monitor-ui/package.json` |
-| 版本 | `3.9.2` | `monitor-ui/package.json` |
-| 描述 | 监控管理系统 | `monitor-ui/package.json` |
-| 技术栈 | Vue 2 + Element UI + Vue Router 3 + Vuex 3 + Axios + Webpack（Vue CLI 4） | `monitor-ui/package.json`、`vue.config.js` |
+| 包名 | `ruoyi` | `../../admin-ui-vue2` |
+| 版本 | `3.9.2` | `../../admin-ui-vue2` |
+| 描述 | 监控管理系统 | `../../admin-ui-vue2` |
+| 技术栈 | Vue 2 + Element UI + Vue Router 3 + Vuex 3 + Axios + Webpack（Vue CLI 4） | `../../admin-ui-vue2`、`vue.config.js` |
 | 语言 | JavaScript（无 TypeScript 配置/源码） | 目录与源码扫描 |
 | API 风格 | Options API（`export default { data, computed, methods, ... }`），未发现 Composition API / `<script setup>` | 全量视图与组件扫描 |
 | 路由模式 | `history` | `src/router/index.js` |
@@ -80,7 +80,7 @@ monitor-ui/
 
 ## 5. 依赖版本确认
 
-依据 `monitor-ui/package.json`：
+依据 `../../admin-ui-vue2`：
 
 ### 5.1 运行时依赖
 
@@ -125,7 +125,7 @@ monitor-ui/
 | `chalk` | `4.1.0` | 终端输出 |
 | `connect` | `3.6.6` | 本地预览服务依赖（`build/index.js`） |
 
-> 注：`package.json` 中 `preview` 脚本引用 `node build/index.js --preview`，当前仓库未在本次清单中确认 `monitor-ui/build/` 目录是否存在，**待确认**。
+> 注：`package.json` 中 `preview` 脚本引用 `node build/index.js --preview`，当前仓库未在本次清单中确认 `../../admin-ui-vue2` 目录是否存在，**待确认**。
 
 ## 6. API 风格识别
 
@@ -356,7 +356,7 @@ Vue3 指令生命周期钩子名称变化：`bind` → `beforeMount`、`inserted
 
 ## 12. Vue2 → Vue3 不兼容代码扫描结果
 
-以下统计基于对 `monitor-ui/src` 的静态模式扫描（计数为模式匹配出现次数，可能受注释/生成器模板字符串影响，具体以逐文件核对为准）：
+以下统计基于对 `../../admin-ui-vue2` 的静态模式扫描（计数为模式匹配出现次数，可能受注释/生成器模板字符串影响，具体以逐文件核对为准）：
 
 | 模式 | 命中次数 | 涉及文件数 | 说明/迁移影响 |
 | --- | --- | --- | --- |

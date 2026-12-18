@@ -2,13 +2,13 @@
 
 - 迁移日期：2026-12-16
 - 原页面：
-  - `monitor-ui/src/views/system/dict/index.vue`（字典类型列表，Vue2 + Element UI）
-  - `monitor-ui/src/views/system/dict/detail.vue`（字典数据抽屉）
-  - `monitor-ui/src/views/system/dict/data.vue`（字典数据管理）
+  - `../../../admin-ui-vue2`（字典类型列表，Vue2 + Element UI）
+  - `../../../admin-ui-vue2`（字典数据抽屉）
+  - `../../../admin-ui-vue2`（字典数据管理）
 - 新页面：
-  - `frontend-v3/src/views/system/dict/index.vue`
-  - `frontend-v3/src/views/system/dict/detail.vue`
-  - `frontend-v3/src/views/system/dict/data.vue`
+  - `../../../admin-ui`
+  - `../../../admin-ui`
+  - `../../../admin-ui`
 - 路由：
   - 后端菜单 `component: "system/dict/index"` → `/system/dict`
   - 前端动态路由 `system/dict-data/index/:dictId` → `/system/dict-data/index/:dictId`
@@ -20,11 +20,11 @@
 
 | 文件 | 操作 | 说明 |
 | --- | --- | --- |
-| `frontend-v3/src/api/system/dict/type.ts` | 新建 | 字典类型 API 与类型定义（`listType/getType/addType/updateType/delType/refreshCache/optionselect`），接口路径/方法/参数与原 `api/system/dict/type.js` 一致 |
-| `frontend-v3/src/api/system/dict/data.ts` | 修改 | `DictDataResponse` 补充 `rows/total` 类型；`getData`/`delData` 参数类型扩展支持数组（批量删除）；函数路径与方法保持不变，兼容既有 `useDict` 调用 |
-| `frontend-v3/src/views/system/dict/index.vue` | 新建 | 字典类型管理页面完整迁移（查询、增删改、导出、刷新缓存、抽屉查看、跳转字典数据） |
-| `frontend-v3/src/views/system/dict/detail.vue` | 新建 | 字典数据抽屉组件迁移（标题、统计卡片、条目列表、标签样式、关闭） |
-| `frontend-v3/src/views/system/dict/data.vue` | 新建 | 字典数据管理页面完整迁移（按 `dictId` 初始化、类型下拉、增删改、导出、关闭返回） |
+| `../../../admin-ui` | 新建 | 字典类型 API 与类型定义（`listType/getType/addType/updateType/delType/refreshCache/optionselect`），接口路径/方法/参数与原 `api/system/dict/type.js` 一致 |
+| `../../../admin-ui` | 修改 | `DictDataResponse` 补充 `rows/total` 类型；`getData`/`delData` 参数类型扩展支持数组（批量删除）；函数路径与方法保持不变，兼容既有 `useDict` 调用 |
+| `../../../admin-ui` | 新建 | 字典类型管理页面完整迁移（查询、增删改、导出、刷新缓存、抽屉查看、跳转字典数据） |
+| `../../../admin-ui` | 新建 | 字典数据抽屉组件迁移（标题、统计卡片、条目列表、标签样式、关闭） |
+| `../../../admin-ui` | 新建 | 字典数据管理页面完整迁移（按 `dictId` 初始化、类型下拉、增删改、导出、关闭返回） |
 | `docs/refactor/modules/03-system-dict.md` | 新建 | 本迁移报告 |
 
 未修改后端接口、未新增/升级依赖、未改动路由与权限架构、未影响其他业务页面。
