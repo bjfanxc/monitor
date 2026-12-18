@@ -8,38 +8,31 @@ import org.springframework.stereotype.Component;
  * 应用监控任务
  */
 @Component("monitorAppTask")
-public class MonitorAppTask
-{
+public class MonitorAppTask {
     @Autowired
     private IMonitorAppService monitorAppService;
 
-    public void scanGooglePlayApps()
-    {
+    public void scanGooglePlayApps() {
         monitorAppService.scanDueGooglePlayApps("system", "http");
     }
 
-    public void scanGooglePlayAppsByHttp()
-    {
+    public void scanGooglePlayAppsByHttp() {
         monitorAppService.scanDueGooglePlayApps("system", "http");
     }
 
-    public void scanGooglePlayAppsByPlaywright()
-    {
+    public void scanGooglePlayAppsByPlaywright() {
         monitorAppService.scanDueGooglePlayApps("system", "playwright");
     }
 
-    public void scanGooglePlayApp(Long appId)
-    {
+    public void scanGooglePlayApp(Long appId) {
         monitorAppService.scanGooglePlayApp(appId, "system");
     }
 
-    public void scanGooglePlayAppByHttp(Long appId)
-    {
+    public void scanGooglePlayAppByHttp(Long appId) {
         monitorAppService.scanGooglePlayApp(appId, "system", "http");
     }
 
-    public void scanGooglePlayAppByPlaywright(Long appId)
-    {
+    public void scanGooglePlayAppByPlaywright(Long appId) {
         monitorAppService.scanGooglePlayApp(appId, "system", "playwright");
     }
 }
