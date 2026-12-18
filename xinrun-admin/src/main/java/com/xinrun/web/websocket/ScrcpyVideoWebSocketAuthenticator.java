@@ -17,9 +17,10 @@ import java.util.Set;
  *
  */
 @Component
-public class ScrcpyVideoWebSocketAuthenticator
-{
-    /** 查看视频流所需权限，与 ScrcpyVideoController 保持一致 */
+public class ScrcpyVideoWebSocketAuthenticator {
+    /**
+     * 查看视频流所需权限，与 ScrcpyVideoController 保持一致
+     */
     public static final String VIEW_PERMISSION = "monitor:scrcpy:list";
 
     @Autowired
@@ -28,10 +29,8 @@ public class ScrcpyVideoWebSocketAuthenticator
     /**
      * 根据令牌解析登录用户，令牌无效或已过期返回 null。
      */
-    public LoginUser authenticate(String token)
-    {
-        if (StringUtils.isEmpty(token))
-        {
+    public LoginUser authenticate(String token) {
+        if (StringUtils.isEmpty(token)) {
             return null;
         }
         String value = token.startsWith(Constants.TOKEN_PREFIX)
@@ -43,10 +42,8 @@ public class ScrcpyVideoWebSocketAuthenticator
     /**
      * 校验登录用户是否具备指定权限。
      */
-    public boolean hasPermission(LoginUser loginUser, String permission)
-    {
-        if (loginUser == null || StringUtils.isEmpty(permission))
-        {
+    public boolean hasPermission(LoginUser loginUser, String permission) {
+        if (loginUser == null || StringUtils.isEmpty(permission)) {
             return false;
         }
         Set<String> permissions = loginUser.getPermissions();

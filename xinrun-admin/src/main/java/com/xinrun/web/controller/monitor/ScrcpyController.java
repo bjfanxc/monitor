@@ -20,8 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/scrcpy")
-public class ScrcpyController extends BaseController
-{
+public class ScrcpyController extends BaseController {
     @Autowired
     private ScrcpyProcessManager scrcpyProcessManager;
 
@@ -31,8 +30,7 @@ public class ScrcpyController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy投屏管理", businessType = BusinessType.OTHER)
     @PostMapping("/start/{serial}")
-    public AjaxResult start(@PathVariable String serial)
-    {
+    public AjaxResult start(@PathVariable String serial) {
         return success(scrcpyProcessManager.start(serial));
     }
 
@@ -42,8 +40,7 @@ public class ScrcpyController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy投屏管理", businessType = BusinessType.OTHER)
     @PostMapping("/stop/{serial}")
-    public AjaxResult stop(@PathVariable String serial)
-    {
+    public AjaxResult stop(@PathVariable String serial) {
         return success(scrcpyProcessManager.stop(serial));
     }
 
@@ -53,8 +50,7 @@ public class ScrcpyController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy投屏管理", businessType = BusinessType.OTHER)
     @PostMapping("/restart/{serial}")
-    public AjaxResult restart(@PathVariable String serial)
-    {
+    public AjaxResult restart(@PathVariable String serial) {
         return success(scrcpyProcessManager.restart(serial));
     }
 
@@ -63,8 +59,7 @@ public class ScrcpyController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:list')")
     @GetMapping("/status/{serial}")
-    public AjaxResult status(@PathVariable String serial)
-    {
+    public AjaxResult status(@PathVariable String serial) {
         ScrcpySessionInfo info = scrcpyProcessManager.getSessionInfo(serial);
         return success(info == null ? ScrcpySessionInfo.notStarted(serial) : info);
     }
@@ -74,8 +69,7 @@ public class ScrcpyController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:list')")
     @GetMapping("/sessions")
-    public AjaxResult sessions()
-    {
+    public AjaxResult sessions() {
         return success(scrcpyProcessManager.getSessions());
     }
 }

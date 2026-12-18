@@ -27,56 +27,49 @@ import org.springframework.context.annotation.Configuration;
  *
  */
 @Configuration
-public class ScrcpyVideoWebSocketConfig
-{
+public class ScrcpyVideoWebSocketConfig {
     private static final Logger log = LoggerFactory.getLogger(ScrcpyVideoWebSocketConfig.class);
 
-    /** WebSocket 端点地址 */
+    /**
+     * WebSocket 端点地址
+     */
     public static final String ENDPOINT_PATH = "/ws/scrcpy/video";
 
-    /** Tomcat WsSci 写入 ServletContext 的 ServerContainer 属性名 */
+    /**
+     * Tomcat WsSci 写入 ServletContext 的 ServerContainer 属性名
+     */
     private static final String SERVER_CONTAINER_ATTRIBUTE = "jakarta.websocket.server.ServerContainer";
 
     @Bean
     public ServletListenerRegistrationBean<ServletContextListener> scrcpyVideoWebSocketListener(
-            ScrcpyVideoWebSocketEndpoint endpoint)
-    {
-        return new ServletListenerRegistrationBean<>(new ServletContextListener()
-        {
+            ScrcpyVideoWebSocketEndpoint endpoint) {
+        return new ServletListenerRegistrationBean<>(new ServletContextListener() {
             @Override
-            public void contextInitialized(ServletContextEvent event)
-            {
+            public void contextInitialized(ServletContextEvent event) {
                 registerEndpoint(event.getServletContext(), endpoint);
             }
         });
     }
 
-    private void registerEndpoint(ServletContext servletContext, ScrcpyVideoWebSocketEndpoint endpoint)
-    {
+    private void registerEndpoint(ServletContext servletContext, ScrcpyVideoWebSocketEndpoint endpoint) {
         Object attribute = servletContext.getAttribute(SERVER_CONTAINER_ATTRIBUTE);
-        if (!(attribute instanceof ServerContainer container))
-        {
+        if (!(attribute instanceof ServerContainer container)) {
             log.error("未找到 jakarta.websocket ServerContainer, scrcpy 视频 WebSocket 端点注册失败");
             return;
         }
         ServerEndpointConfig endpointConfig = ServerEndpointConfig.Builder
                 .create(ScrcpyVideoWebSocketEndpoint.class, ENDPOINT_PATH)
-                .configurator(new ServerEndpointConfig.Configurator()
-                {
+                .configurator(new ServerEndpointConfig.Configurator() {
                     @Override
-                    public <T> T getEndpointInstance(Class<T> clazz) throws InstantiationException
-                    {
+                    public <T> T getEndpointInstance(Class<T> clazz) throws InstantiationException {
                         return clazz.cast(endpoint);
                     }
                 })
                 .build();
-        try
-        {
+        try {
             container.addEndpoint(endpointConfig);
             log.info("scrcpy 视频 WebSocket 端点已注册: {}", ENDPOINT_PATH);
-        }
-        catch (DeploymentException e)
-        {
+        } catch (DeploymentException e) {
             throw new IllegalStateException("注册 scrcpy 视频 WebSocket 端点失败", e);
         }
     }

@@ -26,8 +26,7 @@ import java.io.IOException;
  */
 @RestController
 @RequestMapping("/monitor/device")
-public class MonitorDeviceController extends BaseController
-{
+public class MonitorDeviceController extends BaseController {
     @Autowired
     private IMonitorDeviceService monitorDeviceService;
 
@@ -36,8 +35,7 @@ public class MonitorDeviceController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:device:list')")
     @GetMapping("/list")
-    public AjaxResult list()
-    {
+    public AjaxResult list() {
         return success(monitorDeviceService.listDevices());
     }
 
@@ -46,8 +44,7 @@ public class MonitorDeviceController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:device:list')")
     @GetMapping("/emulator/list")
-    public AjaxResult emulatorList()
-    {
+    public AjaxResult emulatorList() {
         return success(monitorDeviceService.listEmulators());
     }
 
@@ -56,8 +53,7 @@ public class MonitorDeviceController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:device:query')")
     @GetMapping("/{serial}/info")
-    public AjaxResult info(@PathVariable String serial)
-    {
+    public AjaxResult info(@PathVariable String serial) {
         return success(monitorDeviceService.getDeviceInfo(serial));
     }
 
@@ -66,8 +62,7 @@ public class MonitorDeviceController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:device:query')")
     @GetMapping("/{serial}/status")
-    public AjaxResult status(@PathVariable String serial)
-    {
+    public AjaxResult status(@PathVariable String serial) {
         return success(monitorDeviceService.getDeviceStatus(serial));
     }
 
@@ -76,14 +71,12 @@ public class MonitorDeviceController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:device:query')")
     @GetMapping("/{serial}/screenshot")
-    public void screenshot(@PathVariable String serial, HttpServletResponse response) throws IOException
-    {
+    public void screenshot(@PathVariable String serial, HttpServletResponse response) throws IOException {
         byte[] png = monitorDeviceService.screenshot(serial);
         response.setContentType("image/png");
         response.setHeader("Content-Disposition", "inline; filename=screenshot.png");
         response.setContentLength(png.length);
-        try (ServletOutputStream outputStream = response.getOutputStream())
-        {
+        try (ServletOutputStream outputStream = response.getOutputStream()) {
             outputStream.write(png);
             outputStream.flush();
         }
@@ -95,8 +88,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器设备管理", businessType = BusinessType.UPDATE)
     @PostMapping("/{serial}/reboot")
-    public AjaxResult reboot(@PathVariable String serial)
-    {
+    public AjaxResult reboot(@PathVariable String serial) {
         monitorDeviceService.rebootAndroid(serial);
         return AjaxResult.success("Android 系统重启指令已下发: " + serial);
     }
@@ -107,10 +99,8 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器设备管理", businessType = BusinessType.IMPORT)
     @PostMapping("/{serial}/install")
-    public AjaxResult install(@PathVariable String serial, @RequestParam("file") MultipartFile file)
-    {
-        if (file == null || file.isEmpty())
-        {
+    public AjaxResult install(@PathVariable String serial, @RequestParam("file") MultipartFile file) {
+        if (file == null || file.isEmpty()) {
             throw new ServiceException("安装包文件不能为空");
         }
         monitorDeviceService.installApk(serial, file);
@@ -123,8 +113,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器电源管理", businessType = BusinessType.OTHER)
     @PostMapping("/emulator/{index}/start")
-    public AjaxResult startEmulator(@PathVariable Integer index)
-    {
+    public AjaxResult startEmulator(@PathVariable Integer index) {
         monitorDeviceService.startEmulator(index);
         return AjaxResult.success("实例 " + index + " 启动指令已下发");
     }
@@ -135,8 +124,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器电源管理", businessType = BusinessType.OTHER)
     @PostMapping("/emulator/startAll")
-    public AjaxResult startAllEmulators()
-    {
+    public AjaxResult startAllEmulators() {
         monitorDeviceService.startAllEmulators();
         return AjaxResult.success("批量启动任务已提交");
     }
@@ -147,8 +135,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器电源管理", businessType = BusinessType.OTHER)
     @PostMapping("/emulator/{index}/shutdown")
-    public AjaxResult shutdownEmulator(@PathVariable Integer index)
-    {
+    public AjaxResult shutdownEmulator(@PathVariable Integer index) {
         monitorDeviceService.shutdownEmulator(index);
         return AjaxResult.success("实例 " + index + " 关闭指令已下发");
     }
@@ -159,8 +146,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器电源管理", businessType = BusinessType.OTHER)
     @PostMapping("/emulator/{index}/restart")
-    public AjaxResult restartEmulator(@PathVariable Integer index)
-    {
+    public AjaxResult restartEmulator(@PathVariable Integer index) {
         monitorDeviceService.restartEmulator(index);
         return AjaxResult.success("实例 " + index + " 重启指令已下发");
     }
@@ -172,8 +158,7 @@ public class MonitorDeviceController extends BaseController
     @Log(title = "模拟器投屏控制", businessType = BusinessType.OTHER)
     @PostMapping("/{serial}/input/tap")
     public AjaxResult tap(@PathVariable String serial,
-            @RequestParam("x") int x, @RequestParam("y") int y)
-    {
+                          @RequestParam("x") int x, @RequestParam("y") int y) {
         monitorDeviceService.tap(serial, x, y);
         return AjaxResult.success();
     }
@@ -185,10 +170,9 @@ public class MonitorDeviceController extends BaseController
     @Log(title = "模拟器投屏控制", businessType = BusinessType.OTHER)
     @PostMapping("/{serial}/input/swipe")
     public AjaxResult swipe(@PathVariable String serial,
-            @RequestParam("x1") int x1, @RequestParam("y1") int y1,
-            @RequestParam("x2") int x2, @RequestParam("y2") int y2,
-            @RequestParam(value = "duration", defaultValue = "300") int duration)
-    {
+                            @RequestParam("x1") int x1, @RequestParam("y1") int y1,
+                            @RequestParam("x2") int x2, @RequestParam("y2") int y2,
+                            @RequestParam(value = "duration", defaultValue = "300") int duration) {
         monitorDeviceService.swipe(serial, x1, y1, x2, y2, duration);
         return AjaxResult.success();
     }
@@ -199,8 +183,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器投屏控制", businessType = BusinessType.OTHER)
     @PostMapping("/{serial}/input/key")
-    public AjaxResult key(@PathVariable String serial, @RequestParam("key") String key)
-    {
+    public AjaxResult key(@PathVariable String serial, @RequestParam("key") String key) {
         monitorDeviceService.keyEvent(serial, key);
         return AjaxResult.success();
     }
@@ -211,8 +194,7 @@ public class MonitorDeviceController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:device:control')")
     @Log(title = "模拟器投屏控制", businessType = BusinessType.OTHER)
     @PostMapping("/{serial}/input/text")
-    public AjaxResult inputText(@PathVariable String serial, @RequestParam("text") String text)
-    {
+    public AjaxResult inputText(@PathVariable String serial, @RequestParam("text") String text) {
         monitorDeviceService.inputText(serial, text);
         return AjaxResult.success();
     }

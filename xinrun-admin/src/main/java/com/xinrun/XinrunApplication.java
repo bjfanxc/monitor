@@ -6,13 +6,11 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
 /**
  * 启动程序
- * 
+ *
  */
-@SpringBootApplication(exclude = { DataSourceAutoConfiguration.class })
-public class XinrunApplication
-{
-    public static void main(String[] args)
-    {
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
+public class XinrunApplication {
+    public static void main(String[] args) {
         // System.setProperty("spring.devtools.restart.enabled", "false");
         SpringApplication.run(XinrunApplication.class, args);
     }

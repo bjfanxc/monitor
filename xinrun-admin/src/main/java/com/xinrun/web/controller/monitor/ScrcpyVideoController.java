@@ -24,8 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/scrcpy/video")
-public class ScrcpyVideoController extends BaseController
-{
+public class ScrcpyVideoController extends BaseController {
     @Autowired
     private ScrcpyVideoStreamManager videoStreamManager;
 
@@ -38,8 +37,7 @@ public class ScrcpyVideoController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy视频流", businessType = BusinessType.OTHER)
     @PostMapping("/start/{serial}")
-    public AjaxResult start(@PathVariable String serial)
-    {
+    public AjaxResult start(@PathVariable String serial) {
         return success(videoStreamManager.start(serial));
     }
 
@@ -49,8 +47,7 @@ public class ScrcpyVideoController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy视频流", businessType = BusinessType.OTHER)
     @PostMapping("/stop/{serial}")
-    public AjaxResult stop(@PathVariable String serial)
-    {
+    public AjaxResult stop(@PathVariable String serial) {
         return success(videoStreamManager.stop(serial));
     }
 
@@ -60,8 +57,7 @@ public class ScrcpyVideoController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy视频流", businessType = BusinessType.OTHER)
     @PostMapping("/restart/{serial}")
-    public AjaxResult restart(@PathVariable String serial)
-    {
+    public AjaxResult restart(@PathVariable String serial) {
         return success(videoStreamManager.restart(serial));
     }
 
@@ -70,8 +66,7 @@ public class ScrcpyVideoController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:list')")
     @GetMapping("/status/{serial}")
-    public AjaxResult status(@PathVariable String serial)
-    {
+    public AjaxResult status(@PathVariable String serial) {
         ScrcpyVideoStreamInfo info = videoStreamManager.getSessionInfo(serial);
         return success(info == null ? ScrcpyVideoStreamInfo.notStarted(serial) : info);
     }
@@ -81,8 +76,7 @@ public class ScrcpyVideoController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:list')")
     @GetMapping("/sessions")
-    public AjaxResult sessions()
-    {
+    public AjaxResult sessions() {
         return success(videoStreamManager.getSessions());
     }
 
@@ -91,8 +85,7 @@ public class ScrcpyVideoController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:list')")
     @GetMapping("/metrics")
-    public AjaxResult metrics()
-    {
+    public AjaxResult metrics() {
         return success(videoMetricsService.snapshot());
     }
 
@@ -102,8 +95,7 @@ public class ScrcpyVideoController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:scrcpy:control')")
     @Log(title = "scrcpy视频流", businessType = BusinessType.OTHER)
     @PostMapping("/stopAll")
-    public AjaxResult stopAll()
-    {
+    public AjaxResult stopAll() {
         videoStreamManager.stopAll();
         return success();
     }
