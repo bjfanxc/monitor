@@ -80,13 +80,13 @@
 
     <div class="center-board">
       <div class="action-bar">
-        <el-button :icon="Download" link type="primary" @click="downloadFile">
+        <el-button :icon="Download" @click="downloadFile">
           导出vue文件
         </el-button>
-        <el-button class="copy-btn-main" :icon="Copy" link type="primary" @click="copy">
+        <el-button class="copy-btn-main" :icon="Copy" @click="copy">
           复制代码
         </el-button>
-        <el-button class="delete-btn" :icon="Trash2" link type="primary" @click="empty">
+        <el-button class="delete-btn" :icon="Trash2" @click="empty">
           清空
         </el-button>
       </div>

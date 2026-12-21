@@ -172,11 +172,13 @@ function handleClick(event: MouseEvent): void {
 .app-button--ghost {
   color: var(--color-text-secondary);
   background-color: transparent;
+  border-color: var(--color-border);
 }
 
 .app-button--ghost:hover:not(:disabled) {
   color: var(--color-text);
   background-color: var(--color-panel-secondary);
+  border-color: var(--color-border-strong);
 }
 
 .app-button--outline {

@@ -70,6 +70,24 @@ const trendIcon = computed(() => {
 .app-stat {
   --stat-accent: var(--color-primary);
   --stat-accent-soft: var(--color-primary-soft);
+  position: relative;
+  overflow: hidden;
+  background-image: radial-gradient(
+    120% 90% at 100% 0%,
+    var(--stat-accent-soft),
+    transparent 62%
+  );
+}
+
+.app-stat::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background-image: linear-gradient(90deg, var(--stat-accent), transparent 72%);
+  opacity: 0.8;
 }
 
 .app-stat--success {

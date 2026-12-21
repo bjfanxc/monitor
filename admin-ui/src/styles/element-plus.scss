@@ -502,11 +502,13 @@ html[data-theme] .el-empty {
 html[data-theme] .el-checkbox,
 html[data-theme] .el-radio {
   --el-checkbox-text-color: var(--color-text-secondary);
+  --el-checkbox-input-border: 1px solid var(--color-border-strong);
   --el-checkbox-input-border-color-hover: var(--color-primary);
   --el-checkbox-checked-text-color: var(--color-text);
   --el-checkbox-checked-bg-color: var(--color-primary);
   --el-checkbox-checked-input-border-color: var(--color-primary);
-  --el-checkbox-bg-color: var(--color-panel-secondary);
+  --el-checkbox-bg-color: var(--color-panel);
+  --el-radio-input-border: 1px solid var(--color-border-strong);
   --el-radio-input-border-color-hover: var(--color-primary);
   --el-radio-text-color: var(--color-text-secondary);
   color: var(--color-text-secondary);

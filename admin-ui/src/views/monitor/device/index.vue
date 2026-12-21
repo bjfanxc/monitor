@@ -13,40 +13,44 @@
     <!-- 顶部统计区域 -->
     <el-row :gutter="16" class="overview-row">
       <el-col :xs="12" :sm="12" :md="6">
-        <AppCard hoverable class="overview-card stat-total">
-          <div class="overview-label">
-            <Cpu :size="14" />
-            <span>设备总数</span>
-          </div>
-          <div class="overview-value">{{ stats.total }}</div>
-        </AppCard>
+        <AppStatCard
+          label="设备总数"
+          :value="stats.total"
+          suffix="台"
+          accent="primary"
+          :icon="Cpu"
+          hint="全部模拟器"
+        />
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <AppCard hoverable class="overview-card stat-online">
-          <div class="overview-label">
-            <CircleCheck :size="14" />
-            <span>在线设备</span>
-          </div>
-          <div class="overview-value">{{ stats.online }}</div>
-        </AppCard>
+        <AppStatCard
+          label="在线设备"
+          :value="stats.online"
+          suffix="台"
+          accent="success"
+          :icon="CircleCheck"
+          hint="当前在线"
+        />
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <AppCard hoverable class="overview-card stat-offline">
-          <div class="overview-label">
-            <CircleMinus :size="14" />
-            <span>离线设备</span>
-          </div>
-          <div class="overview-value">{{ stats.offline }}</div>
-        </AppCard>
+        <AppStatCard
+          label="离线设备"
+          :value="stats.offline"
+          suffix="台"
+          accent="info"
+          :icon="CircleMinus"
+          hint="当前离线"
+        />
       </el-col>
       <el-col :xs="12" :sm="12" :md="6">
-        <AppCard hoverable class="overview-card stat-abnormal">
-          <div class="overview-label">
-            <TriangleAlert :size="14" />
-            <span>异常设备</span>
-          </div>
-          <div class="overview-value">{{ stats.abnormal }}</div>
-        </AppCard>
+        <AppStatCard
+          label="异常设备"
+          :value="stats.abnormal"
+          suffix="台"
+          accent="danger"
+          :icon="TriangleAlert"
+          hint="需关注"
+        />
       </el-col>
     </el-row>
 
@@ -273,6 +277,7 @@ import {
 import AppButton from '@/components/app/AppButton.vue'
 import AppCard from '@/components/app/AppCard.vue'
 import AppPageHeader from '@/components/app/AppPageHeader.vue'
+import AppStatCard from '@/components/app/AppStatCard.vue'
 import modal from '@/utils/modal'
 import {
   listEmulator,
@@ -720,39 +725,6 @@ onBeforeUnmount(() => {
 
   .overview-row {
     margin-bottom: var(--spacing-gap);
-  }
-
-  .overview-card {
-    margin-bottom: var(--spacing-gap);
-
-    .overview-label {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      font-size: var(--font-size-sm);
-      color: var(--color-muted);
-    }
-
-    .overview-value {
-      margin-top: 8px;
-      font-size: var(--font-size-3xl);
-      font-weight: var(--font-weight-semibold);
-      line-height: 1.1;
-      color: var(--color-text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    &.stat-online .overview-value {
-      color: var(--color-success);
-    }
-
-    &.stat-offline .overview-value {
-      color: var(--color-muted-strong);
-    }
-
-    &.stat-abnormal .overview-value {
-      color: var(--color-warning);
-    }
   }
 
   .device-toolbar-card {

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { TagProps } from 'element-plus'
 import { FileText, Loader2 } from 'lucide-vue-next'
+import AppStatCard from '@/components/app/AppStatCard.vue'
 import { listData } from '@/api/system/dict/data'
 import type { DictRawData } from '@/types/dict'
 import type { SysDictType } from '@/api/system/dict/type'
@@ -99,22 +100,13 @@ watch(
       <template v-else>
         <el-row :gutter="12" class="stat-row">
           <el-col :span="disabledCount > 0 ? 8 : 12">
-            <div class="stat-card">
-              <div class="stat-num">{{ dataList.length }}</div>
-              <div class="stat-label">共计条目</div>
-            </div>
+            <AppStatCard label="共计条目" :value="dataList.length" suffix="条" accent="primary" />
           </el-col>
           <el-col :span="disabledCount > 0 ? 8 : 12">
-            <div class="stat-card">
-              <div class="stat-num success">{{ normalCount }}</div>
-              <div class="stat-label">正常</div>
-            </div>
+            <AppStatCard label="正常" :value="normalCount" suffix="条" accent="success" />
           </el-col>
           <el-col v-if="disabledCount > 0" :span="8">
-            <div class="stat-card">
-              <div class="stat-num danger">{{ disabledCount }}</div>
-              <div class="stat-label">停用</div>
-            </div>
+            <AppStatCard label="停用" :value="disabledCount" suffix="条" accent="danger" />
           </el-col>
         </el-row>
         <div v-for="item in dataList" :key="item.dictCode" class="dict-item">
@@ -188,34 +180,6 @@ watch(
 
 .stat-row {
   margin-bottom: 16px;
-}
-
-.stat-card {
-  padding: 10px 14px;
-  text-align: center;
-  background: var(--color-bg-subtle, #30323e);
-  border: 1px solid var(--color-border-subtle, #3b3e4b);
-  border-radius: 8px;
-}
-
-.stat-num {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--color-text-primary, #f2f3f7);
-
-  &.success {
-    color: var(--color-success, #34d399);
-  }
-
-  &.danger {
-    color: var(--color-danger, #f87171);
-  }
-}
-
-.stat-label {
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--color-text-secondary, #9296a8);
 }
 
 .dict-item {

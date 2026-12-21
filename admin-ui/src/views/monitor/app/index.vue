@@ -5,7 +5,10 @@ import { ElMessageBox, vLoading } from 'element-plus'
 import {
   Download,
   FilePlus,
+  Layers,
   Link2,
+  PackageCheck,
+  PackageX,
   Pencil,
   Plus,
   Search,
@@ -15,6 +18,7 @@ import {
 import AppButton from '@/components/app/AppButton.vue'
 import AppCard from '@/components/app/AppCard.vue'
 import AppPageHeader from '@/components/app/AppPageHeader.vue'
+import AppStatCard from '@/components/app/AppStatCard.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import RightToolbar from '@/components/RightToolbar/index.vue'
 import {
@@ -441,22 +445,34 @@ onMounted(() => {
 
     <el-row :gutter="16" class="overview-row">
       <el-col :xs="24" :sm="8">
-        <AppCard hoverable class="overview-card">
-          <div class="overview-label">产品总数</div>
-          <div class="overview-value">{{ overview.totalApps || 0 }}</div>
-        </AppCard>
+        <AppStatCard
+          label="产品总数"
+          :value="overview.totalApps || 0"
+          suffix="个"
+          accent="primary"
+          :icon="Layers"
+          hint="全部监控产品"
+        />
       </el-col>
       <el-col :xs="24" :sm="8">
-        <AppCard hoverable class="overview-card online">
-          <div class="overview-label">上架产品</div>
-          <div class="overview-value">{{ overview.onlineApps || 0 }}</div>
-        </AppCard>
+        <AppStatCard
+          label="上架产品"
+          :value="overview.onlineApps || 0"
+          suffix="个"
+          accent="success"
+          :icon="PackageCheck"
+          hint="正常上架"
+        />
       </el-col>
       <el-col :xs="24" :sm="8">
-        <AppCard hoverable class="overview-card offline">
-          <div class="overview-label">下架产品</div>
-          <div class="overview-value">{{ overview.offlineApps || 0 }}</div>
-        </AppCard>
+        <AppStatCard
+          label="下架产品"
+          :value="overview.offlineApps || 0"
+          suffix="个"
+          accent="danger"
+          :icon="PackageX"
+          hint="已下架"
+        />
       </el-col>
     </el-row>
 
@@ -869,30 +885,6 @@ onMounted(() => {
 
 .overview-row {
   margin-bottom: 18px;
-}
-
-.overview-card {
-  margin-bottom: 12px;
-}
-
-.overview-card.online {
-  border-left: 4px solid var(--color-success);
-}
-
-.overview-card.offline {
-  border-left: 4px solid var(--color-danger);
-}
-
-.overview-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.overview-value {
-  margin-top: 10px;
-  font-size: 30px;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
 }
 
 .app-query-form {
