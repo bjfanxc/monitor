@@ -18,12 +18,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -85,6 +88,59 @@ public class GcpProvisionController extends BaseController {
         return success(gcpProvisionService.verifySingleItem(itemId));
     }
 
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:retry')")
+    @Log(title = "GCP批量验收", businessType = BusinessType.OTHER)
+    @PostMapping("/{id}/verifyBatch")
+    public AjaxResult verifyBatch(@PathVariable Long id, @RequestBody(required = false) Map<String, Object> body) {
+        List<Long> itemIds = extractItemIds(body);
+        return success(gcpProvisionService.verifyBatch(id, itemIds));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:query')")
+    @GetMapping("/item/{itemId}/precheck")
+    public AjaxResult precheckItem(@PathVariable Long itemId) {
+        return success(gcpProvisionService.precheckItem(itemId));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:retry')")
+    @Log(title = "GCP密钥吊销", businessType = BusinessType.DELETE)
+    @PostMapping("/item/{itemId}/revokeKey")
+    public AjaxResult revokeItemKey(@PathVariable Long itemId) {
+        return success(gcpProvisionService.revokeItemKey(itemId, getUsername()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:list')")
+    @GetMapping("/keyRotation")
+    public AjaxResult keyRotation(@RequestParam(required = false) Integer withinDays) {
+        return success(gcpProvisionService.selectKeyRotationCandidates(withinDays));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:retry')")
+    @Log(title = "GCP项目预算告警配置", businessType = BusinessType.UPDATE)
+    @PostMapping("/item/{itemId}/budget")
+    public AjaxResult applyBudget(@PathVariable Long itemId, @RequestBody Map<String, Object> body) {
+        String amount = body.get("amount") == null ? "" : String.valueOf(body.get("amount"));
+        String currency = body.get("currency") == null ? "USD" : String.valueOf(body.get("currency"));
+        String thresholds = body.get("thresholds") == null ? null : String.valueOf(body.get("thresholds"));
+        return success(gcpProvisionService.applyProjectBudget(itemId, amount, currency, thresholds, getUsername()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:query')")
+    @GetMapping("/item/{itemId}/budget")
+    public AjaxResult listBudget(@PathVariable Long itemId) {
+        return success(gcpProvisionService.listProjectBudgets(itemId));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:export')")
+    @Log(title = "GCP导出认证脚本", businessType = BusinessType.EXPORT)
+    @PostMapping("/{id}/exportAuthScripts")
+    public void exportAuthScripts(@PathVariable Long id, HttpServletResponse response) throws IOException {
+        GcpBatchTask task = gcpProvisionService.selectTaskById(id);
+        byte[] zipBytes = gcpProvisionService.buildAuthScriptsZipBytes(id);
+        String fileName = (task != null ? task.getTaskNo() : "gcp-task-" + id) + "_auth_scripts.zip";
+        writeBinaryDownload(response, fileName, "application/zip", zipBytes);
+    }
+
     @PreAuthorize("@ss.hasPermi('monitor:gcp:task:export')")
     @GetMapping("/item/{itemId}/keyJson")
     public AjaxResult getItemKeyJson(@PathVariable Long itemId) {
@@ -133,6 +189,42 @@ public class GcpProvisionController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(gcpProvisionService.deleteTaskByIds(ids));
+    }
+
+    /**
+     * 从请求体解析待验收项目ID列表；为空表示整批验收。
+     */
+    private List<Long> extractItemIds(Map<String, Object> body) {
+        List<Long> result = new ArrayList<>();
+        if (body == null) {
+            return result;
+        }
+        Object raw = body.get("itemIds");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item == null) {
+                    continue;
+                }
+                try {
+                    result.add(Long.parseLong(String.valueOf(item)));
+                } catch (NumberFormatException ignored) {
+                    // 忽略非法ID，避免单个脏值导致整批验收失败
+                }
+            }
+        } else if (raw != null) {
+            for (String part : String.valueOf(raw).split(",")) {
+                String token = part.trim();
+                if (token.isEmpty()) {
+                    continue;
+                }
+                try {
+                    result.add(Long.parseLong(token));
+                } catch (NumberFormatException ignored) {
+                    // 同上
+                }
+            }
+        }
+        return result;
     }
 
     private void writeBinaryDownload(HttpServletResponse response, String fileName, String contentType, byte[] data) throws IOException {

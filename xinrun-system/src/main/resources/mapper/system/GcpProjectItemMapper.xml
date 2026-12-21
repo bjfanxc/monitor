@@ -22,6 +22,11 @@
         <result property="hasKeyJson" column="has_key_json"/>
         <result property="errorMsg" column="error_msg"/>
         <result property="retryCount" column="retry_count"/>
+        <result property="keyId" column="key_id"/>
+        <result property="keyCreateTime" column="key_create_time"/>
+        <result property="keyExpireTime" column="key_expire_time"/>
+        <result property="keyStatus" column="key_status"/>
+        <result property="verifyErrorType" column="verify_error_type"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
         <result property="updateBy" column="update_by"/>
@@ -46,6 +51,11 @@
                (sa_key_json_enc is not null and sa_key_json_enc != '') as has_key_json,
                error_msg,
                retry_count,
+               key_id,
+               key_create_time,
+               key_expire_time,
+               key_status,
+               verify_error_type,
                create_by,
                create_time,
                update_by,
@@ -64,7 +74,8 @@
         project_id, project_name, project_number, sa_email,
         step_status, last_success_step, verify_status, verify_msg,
         (sa_key_json_enc is not null and sa_key_json_enc != '') as has_key_json,
-        error_msg, retry_count, create_by, create_time, update_by, update_time
+        error_msg, retry_count, key_id, key_create_time, key_expire_time, key_status, verify_error_type,
+        create_by, create_time, update_by, update_time
         from gcp_project_item
         <where>
             <if test="taskId != null">
@@ -99,30 +110,45 @@
         order by id asc
     </select>
 
+    <select id="selectResumableItemsByTaskId" parameterType="Long" resultMap="GcpProjectItemResult">
+        <include refid="selectGcpProjectItemColumns"/>
+        where task_id = #{taskId}
+        and step_status != 'SUCCESS'
+        order by id asc
+    </select>
+
     <insert id="insertGcpProjectItem" parameterType="com.xinrun.system.domain.GcpProjectItem" useGeneratedKeys="true"
             keyProperty="id">
         insert into gcp_project_item(task_id, subject_id, billing_account_id, billing_account_name, project_id,
                                      project_name,
                                      project_number, sa_email, step_status, last_success_step, verify_status,
                                      verify_msg,
-                                     sa_key_json_enc, error_msg, retry_count, create_by, create_time)
+                                     sa_key_json_enc, error_msg, retry_count,
+                                     key_id, key_create_time, key_expire_time, key_status, verify_error_type,
+                                     create_by, create_time)
         values (#{taskId}, #{subjectId}, #{billingAccountId}, #{billingAccountName}, #{projectId}, #{projectName},
                 #{projectNumber}, #{saEmail}, #{stepStatus}, #{lastSuccessStep}, #{verifyStatus}, #{verifyMsg},
-                #{saKeyJsonEnc}, #{errorMsg}, #{retryCount}, #{createBy}, sysdate())
+                #{saKeyJsonEnc}, #{errorMsg}, #{retryCount},
+                #{keyId}, #{keyCreateTime}, #{keyExpireTime}, #{keyStatus}, #{verifyErrorType},
+                #{createBy}, sysdate())
     </insert>
 
     <insert id="batchInsertGcpProjectItems">
         insert into gcp_project_item(
         task_id, subject_id, billing_account_id, billing_account_name, project_id, project_name,
         project_number, sa_email, step_status, last_success_step, verify_status, verify_msg,
-        sa_key_json_enc, error_msg, retry_count, create_by, create_time
+        sa_key_json_enc, error_msg, retry_count,
+        key_id, key_create_time, key_expire_time, key_status, verify_error_type,
+        create_by, create_time
         ) values
         <foreach collection="items" item="item" separator=",">
             (
             #{item.taskId}, #{item.subjectId}, #{item.billingAccountId}, #{item.billingAccountName},
             #{item.projectId}, #{item.projectName}, #{item.projectNumber}, #{item.saEmail},
             #{item.stepStatus}, #{item.lastSuccessStep}, #{item.verifyStatus}, #{item.verifyMsg},
-            #{item.saKeyJsonEnc}, #{item.errorMsg}, #{item.retryCount}, #{item.createBy}, sysdate()
+            #{item.saKeyJsonEnc}, #{item.errorMsg}, #{item.retryCount},
+            #{item.keyId}, #{item.keyCreateTime}, #{item.keyExpireTime}, #{item.keyStatus}, #{item.verifyErrorType},
+            #{item.createBy}, sysdate()
             )
         </foreach>
     </insert>
@@ -141,11 +167,33 @@
             <if test="saKeyJsonEnc != null">sa_key_json_enc = #{saKeyJsonEnc},</if>
             <if test="errorMsg != null">error_msg = #{errorMsg},</if>
             <if test="retryCount != null">retry_count = #{retryCount},</if>
+            <if test="keyId != null">key_id = #{keyId},</if>
+            <if test="keyCreateTime != null">key_create_time = #{keyCreateTime},</if>
+            <if test="keyExpireTime != null">key_expire_time = #{keyExpireTime},</if>
+            <if test="keyStatus != null and keyStatus != ''">key_status = #{keyStatus},</if>
+            <if test="verifyErrorType != null">verify_error_type = #{verifyErrorType},</if>
             <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
             update_time = sysdate()
         </set>
         where id = #{id}
     </update>
+
+    <update id="revokeItemKey">
+        update gcp_project_item
+        set sa_key_json_enc = '',
+            key_status      = 'REVOKED',
+            update_by       = #{updateBy},
+            update_time     = sysdate()
+        where id = #{id}
+    </update>
+
+    <select id="selectKeyRotationCandidates" resultMap="GcpProjectItemResult">
+        <include refid="selectGcpProjectItemColumns"/>
+        where key_status = 'ACTIVE'
+          and key_expire_time is not null
+          and key_expire_time &lt;= #{deadline}
+        order by key_expire_time asc
+    </select>
 
     <delete id="deleteByTaskIds" parameterType="Long">
         delete from gcp_project_item where task_id in

@@ -21,6 +21,14 @@
         <result property="successCount" column="success_count"/>
         <result property="failCount" column="fail_count"/>
         <result property="taskStatus" column="task_status"/>
+        <result property="authMode" column="auth_mode"/>
+        <result property="createKey" column="create_key"/>
+        <result property="precheckVerify" column="precheck_verify"/>
+        <result property="budgetEnabled" column="budget_enabled"/>
+        <result property="budgetAmount" column="budget_amount"/>
+        <result property="budgetCurrency" column="budget_currency"/>
+        <result property="budgetThresholds" column="budget_thresholds"/>
+        <result property="keyValidityDays" column="key_validity_days"/>
         <result property="remark" column="remark"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
@@ -47,6 +55,14 @@
                t.success_count,
                t.fail_count,
                t.task_status,
+               t.auth_mode,
+               t.create_key,
+               t.precheck_verify,
+               t.budget_enabled,
+               t.budget_amount,
+               t.budget_currency,
+               t.budget_thresholds,
+               t.key_validity_days,
                t.remark,
                t.create_by,
                t.create_time,
@@ -89,9 +105,15 @@
         insert into gcp_batch_task(task_no, subject_id, billing_account_id, parent_resource, project_prefix,
                                    target_count,
                                    enable_apis, sa_name_prefix, grant_role, auto_verify, verify_model, verify_location,
+                                   auth_mode, create_key, precheck_verify,
+                                   budget_enabled, budget_amount, budget_currency, budget_thresholds,
+                                   key_validity_days,
                                    success_count, fail_count, task_status, remark, create_by, create_time)
         values (#{taskNo}, #{subjectId}, #{billingAccountId}, #{parentResource}, #{projectPrefix}, #{targetCount},
                 #{enableApis}, #{saNamePrefix}, #{grantRole}, #{autoVerify}, #{verifyModel}, #{verifyLocation},
+                #{authMode}, #{createKey}, #{precheckVerify},
+                #{budgetEnabled}, #{budgetAmount}, #{budgetCurrency}, #{budgetThresholds},
+                #{keyValidityDays},
                 #{successCount}, #{failCount}, #{taskStatus}, #{remark}, #{createBy}, sysdate())
     </insert>
 
@@ -114,6 +136,20 @@
             fail_count    = #{failCount},
             task_status   = #{taskStatus},
             update_time   = sysdate()
+        where id = #{id}
+    </update>
+
+    <select id="selectTasksByStatus" resultMap="GcpBatchTaskResult">
+        <include refid="selectGcpBatchTaskColumns"/>
+        where t.task_status = #{taskStatus}
+        order by t.id asc
+    </select>
+
+    <update id="updateTaskStatus">
+        update gcp_batch_task
+        set task_status = #{taskStatus},
+            remark      = #{remark},
+            update_time = sysdate()
         where id = #{id}
     </update>
 

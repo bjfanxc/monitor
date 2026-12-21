@@ -89,6 +89,34 @@ public class GcpSubjectController extends BaseController {
         return toAjax(gcpSubjectService.updateBillingAccountConfig(account));
     }
 
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:subject:edit')")
+    @Log(title = "GCP结算单手动录入", businessType = BusinessType.INSERT)
+    @PostMapping("/billing")
+    public AjaxResult addManualBilling(@RequestBody GcpBillingAccount account) {
+        return success(gcpSubjectService.createManualBillingAccount(account, getUsername()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:subject:remove')")
+    @Log(title = "GCP结算单删除", businessType = BusinessType.DELETE)
+    @DeleteMapping("/billing/{ids}")
+    public AjaxResult removeBilling(@PathVariable Long[] ids) {
+        return toAjax(gcpSubjectService.deleteBillingAccountByIds(ids));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:subject:sync')")
+    @Log(title = "GCP结算单验收核对", businessType = BusinessType.OTHER)
+    @PostMapping("/billing/{id}/accept")
+    public AjaxResult acceptBilling(@PathVariable Long id) {
+        return success(gcpSubjectService.acceptBillingAccount(id, getUsername()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:subject:query')")
+    @Log(title = "GCP主体连通性自检", businessType = BusinessType.OTHER)
+    @PostMapping("/{id}/connectivity/check")
+    public AjaxResult checkConnectivity(@PathVariable Long id) {
+        return success(gcpSubjectService.checkSubjectConnectivity(id, getUsername()));
+    }
+
     @PreAuthorize("@ss.hasPermi('monitor:gcp:subject:sync')")
     @Log(title = "GCP密钥策略检测", businessType = BusinessType.OTHER)
     @PostMapping("/{id}/policy/check")

@@ -8,9 +8,11 @@ import AppCard from '@/components/app/AppCard.vue'
 import AppPageHeader from '@/components/app/AppPageHeader.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import {
+  applyGcpItemBudget,
   createGcpTask,
   delGcpTask,
   downloadGcpItemJson,
+  exportGcpAuthScripts,
   exportGcpTaskManifest,
   exportGcpTaskZip,
   getGcpItemKeyJson,
@@ -18,8 +20,11 @@ import {
   listGcpBilling,
   listGcpItems,
   listGcpTask,
+  precheckGcpItem,
   retryGcpItem,
   retryGcpTaskFailed,
+  revokeGcpItemKey,
+  verifyGcpBatch,
   verifyGcpItem,
   type GcpBillingAccount,
   type GcpItemKeyJson,
@@ -58,6 +63,14 @@ function createDefaultCreateForm(): GcpTaskCreatePayload {
     autoVerify: 1,
     verifyModel: 'gemini-3.8-flash',
     verifyLocation: 'global',
+    authMode: 'JSON_KEY',
+    createKey: 1,
+    precheckVerify: 1,
+    budgetEnabled: 0,
+    budgetAmount: undefined,
+    budgetCurrency: 'USD',
+    budgetThresholds: '50,90,100',
+    keyValidityDays: 90,
   }
 }
 
@@ -78,6 +91,7 @@ const selectedTask = ref<GcpTask | null>(null)
 const itemLoading = ref(false)
 const itemList = ref<GcpTaskItem[]>([])
 const itemTotal = ref(0)
+const selectedItems = ref<GcpTaskItem[]>([])
 const itemQuery = reactive<GcpTaskItemQuery>({
   pageNum: 1,
   pageSize: 20,
@@ -203,7 +217,12 @@ function handleSelectTask(row: GcpTask | null): void {
   selectedTask.value = row
   itemQuery.taskId = row.id
   itemQuery.pageNum = 1
+  selectedItems.value = []
   void getItemList()
+}
+
+function handleItemSelectionChange(selection: GcpTaskItem[]): void {
+  selectedItems.value = selection
 }
 
 function getItemList(): Promise<void> {
@@ -375,6 +394,134 @@ function handleExportManifest(): void {
   void exportGcpTaskManifest(selectedTask.value.id, selectedTask.value.taskNo)
 }
 
+function handleExportAuthScripts(): void {
+  if (!selectedTask.value || selectedTask.value.id === undefined) return
+  void exportGcpAuthScripts(selectedTask.value.id, selectedTask.value.taskNo)
+}
+
+function handleVerifyBatch(): void {
+  if (!selectedTask.value || selectedTask.value.id === undefined) return
+  const taskId = selectedTask.value.id
+  const ids = selectedItems.value.map((i) => i.id).filter((id): id is number => typeof id === 'number')
+  const scopeText = ids.length > 0 ? '选中的 ' + ids.length + ' 个项目' : '整批全部项目'
+  modal
+    .confirm('将对' + scopeText + '调用 Vertex 验收，项目较多时耗时较长，是否继续？')
+    .then(() => {
+      modal.loading('正在批量验收，请稍候...')
+      return verifyGcpBatch(taskId, ids.length > 0 ? ids : undefined)
+        .then((res) => {
+          modal.closeLoading()
+          const data = res.data ?? {}
+          modal
+            .alert(
+              '通过 ' + (data.passCount ?? 0) + ' 个，失败 ' + (data.failCount ?? 0) + ' 个，跳过 ' + (data.skippedCount ?? 0) + ' 个',
+              '批量验收结果',
+              { type: (data.failCount as number) > 0 ? 'warning' : 'success' }
+            )
+            .catch(() => {
+              // 关闭弹窗时忽略取消异常
+            })
+          void getItemList()
+          void getTaskList()
+        })
+        .catch((error) => {
+          console.warn('[monitor/gcp/task] 批量验收失败', error)
+          modal.closeLoading()
+        })
+    })
+    .catch(() => {
+      // 取消操作
+    })
+}
+
+function handlePrecheck(row: GcpTaskItem): void {
+  if (row.id === undefined) return
+  modal.loading('正在校验结算账号与 Vertex API 启用状态...')
+  precheckGcpItem(row.id)
+    .then((res) => {
+      modal.closeLoading()
+      const data = res.data ?? {}
+      modal
+        .alert(String(data.message ?? '校验完成'), data.passed ? '前置校验通过' : '前置校验未通过', {
+          type: data.passed ? 'success' : 'warning',
+        })
+        .catch(() => {
+          // 忽略关闭
+        })
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/task] 前置校验失败', error)
+      modal.closeLoading()
+    })
+}
+
+function handleRevokeKey(row: GcpTaskItem): void {
+  if (row.id === undefined) return
+  modal
+    .confirm(
+      '将吊销项目 ' + (row.projectId ?? '') + ' 的 SA 密钥 JSON，并尝试删除 GCP 云端密钥。此操作不可恢复，是否继续？'
+    )
+    .then(() => {
+      if (row.id === undefined) return
+      const itemId = row.id
+      modal.loading('正在吊销密钥...')
+      return revokeGcpItemKey(itemId)
+        .then(() => {
+          modal.closeLoading()
+          modal.msgSuccess('密钥已吊销')
+          void getItemList()
+        })
+        .catch((error) => {
+          console.warn('[monitor/gcp/task] 吊销密钥失败', error)
+          modal.closeLoading()
+        })
+    })
+    .catch(() => {
+      // 取消操作
+    })
+}
+
+const budgetOpen = ref(false)
+const budgetSubmitting = ref(false)
+const budgetTarget = ref<GcpTaskItem | null>(null)
+const budgetForm = reactive({
+  amount: '',
+  currency: 'USD',
+  thresholds: '50,90,100',
+})
+
+function openBudgetDialog(row: GcpTaskItem): void {
+  budgetTarget.value = row
+  budgetForm.amount = ''
+  budgetForm.currency = 'USD'
+  budgetForm.thresholds = '50,90,100'
+  budgetOpen.value = true
+}
+
+function submitBudget(): void {
+  if (!budgetTarget.value || budgetTarget.value.id === undefined) return
+  if (!budgetForm.amount || Number(budgetForm.amount) <= 0) {
+    modal.msgWarning('请填写大于 0 的预算金额')
+    return
+  }
+  budgetSubmitting.value = true
+  applyGcpItemBudget(budgetTarget.value.id, {
+    amount: budgetForm.amount,
+    currency: budgetForm.currency,
+    thresholds: budgetForm.thresholds,
+  })
+    .then(() => {
+      modal.msgSuccess('预算告警已配置')
+      budgetOpen.value = false
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/task] 配置预算失败', error)
+    })
+    .finally(() => {
+      budgetSubmitting.value = false
+    })
+}
+
 function handleDeleteTask(row: GcpTask): void {
   if (row.id === undefined) return
   const taskId = row.id
@@ -398,6 +545,7 @@ function taskTagType(status?: string): 'success' | 'warning' | 'danger' | 'prima
   if (status === 'DONE') return 'success'
   if (status === 'RUNNING' || status === 'PENDING') return 'primary'
   if (status === 'PARTIAL_FAIL') return 'warning'
+  if (status === 'INTERRUPTED') return 'warning'
   return 'danger'
 }
 
@@ -408,11 +556,31 @@ function taskStatusLabel(status?: string): string {
     DONE: '已完成',
     PARTIAL_FAIL: '部分失败',
     FAILED: '失败',
+    INTERRUPTED: '已中断',
   }
   if (status && map[status]) {
     return map[status]
   }
   return status || ''
+}
+
+function authModeLabel(mode?: string): string {
+  const map: Record<string, string> = {
+    JSON_KEY: 'JSON密钥',
+    ADC: 'ADC',
+    WIF: '工作负载身份',
+  }
+  if (mode && map[mode]) {
+    return map[mode]
+  }
+  return mode || 'JSON密钥'
+}
+
+function keyStatusTagType(status?: string): 'success' | 'danger' | 'info' | 'warning' {
+  if (status === 'ACTIVE') return 'success'
+  if (status === 'REVOKED') return 'danger'
+  if (status === 'NONE') return 'info'
+  return 'warning'
 }
 
 function stepTagType(step?: string): 'success' | 'danger' | 'info' | 'primary' {
@@ -515,6 +683,7 @@ onBeforeUnmount(() => {
                 <el-option label="全部完成" value="DONE" />
                 <el-option label="部分失败" value="PARTIAL_FAIL" />
                 <el-option label="失败" value="FAILED" />
+                <el-option label="已中断" value="INTERRUPTED" />
               </el-select>
             </el-form-item>
           </el-form>
@@ -531,7 +700,8 @@ onBeforeUnmount(() => {
               <template #default="scope">
                 <div class="task-no">{{ scope.row.taskNo }}</div>
                 <div class="task-sub">
-                  {{ scope.row.subjectName || '-' }} · {{ scope.row.projectPrefix }}
+                  {{ scope.row.subjectName || '-' }} · {{ scope.row.projectPrefix }} ·
+                  {{ authModeLabel(scope.row.authMode) }}
                 </div>
               </template>
             </el-table-column>
@@ -554,7 +724,7 @@ onBeforeUnmount(() => {
             <el-table-column label="操作" width="95" align="center">
               <template #default="scope">
                 <el-button
-                  v-if="scope.row.failCount > 0"
+                  v-if="scope.row.failCount > 0 || scope.row.taskStatus === 'INTERRUPTED'"
                   v-hasPermi="['monitor:gcp:task:retry']"
                   link
                   type="primary"
@@ -617,6 +787,23 @@ onBeforeUnmount(() => {
                 <template #icon><Copy :size="14" /></template>
                 导出 Manifest JSON
               </AppButton>
+              <AppButton
+                v-hasPermi="['monitor:gcp:task:export']"
+                variant="secondary"
+                size="sm"
+                @click="handleExportAuthScripts"
+              >
+                <template #icon><Download :size="14" /></template>
+                导出认证脚本
+              </AppButton>
+              <AppButton
+                v-hasPermi="['monitor:gcp:task:retry']"
+                variant="secondary"
+                size="sm"
+                @click="handleVerifyBatch"
+              >
+                批量验收
+              </AppButton>
               <AppButton variant="ghost" size="sm" @click="getItemList">
                 <template #icon><RefreshCw :size="14" /></template>
                 刷新
@@ -629,7 +816,14 @@ onBeforeUnmount(() => {
           </div>
 
           <template v-else>
-            <el-table v-loading="itemLoading" :data="itemList" size="small" border>
+            <el-table
+              v-loading="itemLoading"
+              :data="itemList"
+              size="small"
+              border
+              @selection-change="handleItemSelectionChange"
+            >
+              <el-table-column type="selection" width="42" align="center" />
               <el-table-column label="Project ID / Number" min-width="190">
                 <template #default="scope">
                   <div class="project-id">{{ scope.row.projectId }}</div>
@@ -659,6 +853,23 @@ onBeforeUnmount(() => {
                       scope.row.verifyStatus
                     }}</el-tag>
                   </el-tooltip>
+                  <div v-if="scope.row.verifyErrorType && scope.row.verifyErrorType !== 'NONE'" class="step-break">
+                    {{ scope.row.verifyErrorType }}
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column label="密钥" width="120" align="center">
+                <template #default="scope">
+                  <el-tag :type="keyStatusTagType(scope.row.keyStatus)" size="small">
+                    {{ scope.row.keyStatus || 'NONE' }}
+                  </el-tag>
+                  <el-tooltip
+                    v-if="scope.row.keyExpireTime"
+                    :content="'创建 ' + (scope.row.keyCreateTime || '-') + '，到期 ' + scope.row.keyExpireTime"
+                    placement="top"
+                  >
+                    <div class="step-break">{{ (scope.row.keyExpireTime || '').slice(0, 10) }}</div>
+                  </el-tooltip>
                 </template>
               </el-table-column>
               <el-table-column
@@ -667,7 +878,7 @@ onBeforeUnmount(() => {
                 min-width="150"
                 show-overflow-tooltip
               />
-              <el-table-column label="操作" width="210" align="center" fixed="right">
+              <el-table-column label="操作" width="260" align="center" fixed="right">
                 <template #default="scope">
                   <el-button
                     v-if="scope.row.hasKeyJson"
@@ -698,6 +909,35 @@ onBeforeUnmount(() => {
                     @click="handleVerifyItem(scope.row)"
                   >
                     验收
+                  </el-button>
+                  <el-button
+                    v-hasPermi="['monitor:gcp:task:query']"
+                    link
+                    type="primary"
+                    size="small"
+                    @click="handlePrecheck(scope.row)"
+                  >
+                    前置校验
+                  </el-button>
+                  <el-button
+                    v-if="scope.row.projectNumber"
+                    v-hasPermi="['monitor:gcp:task:retry']"
+                    link
+                    type="primary"
+                    size="small"
+                    @click="openBudgetDialog(scope.row)"
+                  >
+                    预算
+                  </el-button>
+                  <el-button
+                    v-if="scope.row.keyStatus === 'ACTIVE'"
+                    v-hasPermi="['monitor:gcp:task:retry']"
+                    link
+                    type="danger"
+                    size="small"
+                    @click="handleRevokeKey(scope.row)"
+                  >
+                    吊销
                   </el-button>
                   <el-button
                     v-if="scope.row.stepStatus === 'FAILED'"
@@ -845,6 +1085,59 @@ onBeforeUnmount(() => {
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="认证方式" prop="authMode">
+              <el-select v-model="createForm.authMode" style="width: 100%">
+                <el-option label="JSON 密钥（默认）" value="JSON_KEY" />
+                <el-option label="ADC（组织禁止建 Key 时）" value="ADC" />
+                <el-option label="工作负载身份联合" value="WIF" />
+              </el-select>
+              <div v-if="createForm.authMode !== 'JSON_KEY'" class="policy-warning">
+                该方式不创建 JSON 密钥，验收将标记为 SKIPPED，请按文档 07 章本地配置 ADC 或工作负载身份。
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="密钥有效期(天)">
+              <el-input-number
+                v-model="createForm.keyValidityDays"
+                :min="0"
+                :max="3650"
+                :disabled="createForm.authMode !== 'JSON_KEY'"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-form-item label="验收前置校验">
+          <el-switch v-model="createForm.precheckVerify" :active-value="1" :inactive-value="0" />
+          <span class="form-tip-inline">发提示词前先校验项目结算账号与 aiplatform API 启用状态</span>
+        </el-form-item>
+
+        <el-form-item label="预算告警">
+          <el-switch v-model="createForm.budgetEnabled" :active-value="1" :inactive-value="0" />
+          <span class="form-tip-inline">项目创建后自动配置预算与阈值告警（文档 04 章步骤 2）</span>
+        </el-form-item>
+        <el-row v-if="createForm.budgetEnabled === 1" :gutter="16">
+          <el-col :span="8">
+            <el-form-item label="预算金额" label-width="90px">
+              <el-input v-model.number="createForm.budgetAmount" placeholder="例如 1000" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="币种" label-width="70px">
+              <el-input v-model="createForm.budgetCurrency" placeholder="USD" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="阈值%" label-width="70px">
+              <el-input v-model="createForm.budgetThresholds" placeholder="50,90,100" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -852,6 +1145,38 @@ onBeforeUnmount(() => {
             立即发起
           </AppButton>
           <AppButton variant="secondary" size="sm" :disabled="submitting" @click="createOpen = false">
+            取 消
+          </AppButton>
+        </div>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="budgetOpen"
+      :title="'配置预算告警 - ' + (budgetTarget?.projectId ?? '')"
+      width="520px"
+      append-to-body
+    >
+      <el-form :model="budgetForm" label-width="110px">
+        <el-form-item label="预算金额">
+          <el-input v-model="budgetForm.amount" placeholder="例如 1000" />
+        </el-form-item>
+        <el-form-item label="币种">
+          <el-input v-model="budgetForm.currency" placeholder="USD" />
+        </el-form-item>
+        <el-form-item label="告警阈值(%)">
+          <el-input v-model="budgetForm.thresholds" placeholder="50,90,100" />
+          <div class="form-tip-inline">
+            文档 04 章建议配置 50%、90%、100% 实际用量告警，并明确接收人。
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <AppButton variant="primary" size="sm" :loading="budgetSubmitting" @click="submitBudget">
+            确 定
+          </AppButton>
+          <AppButton variant="secondary" size="sm" :disabled="budgetSubmitting" @click="budgetOpen = false">
             取 消
           </AppButton>
         </div>
@@ -1008,6 +1333,13 @@ onBeforeUnmount(() => {
   margin-top: 4px;
   font-size: var(--font-size-xs);
   color: var(--color-danger);
+}
+
+.form-tip-inline {
+  margin-left: 10px;
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--color-muted);
 }
 
 .preview-email {

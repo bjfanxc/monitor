@@ -30,6 +30,13 @@ export interface GcpBillingAccount {
   maxProjectLimit?: number
   priority?: number
   status?: string
+  settlementType?: string
+  settlementCountry?: string
+  paymentProfileStatus?: string
+  monthlyEligible?: number
+  manualEntry?: number
+  masterBilling?: number
+  acceptNote?: string
   [key: string]: unknown
 }
 
@@ -126,6 +133,37 @@ export function exemptGcpOrgPolicy(subjectId: number | string): Promise<ApiRespo
   })
 }
 
+export function addManualGcpBilling(data: Partial<GcpBillingAccount>): Promise<ApiResponse<GcpBillingAccount>> {
+  return request<ApiResponse<GcpBillingAccount>>({
+    url: '/monitor/gcp/subject/billing',
+    method: 'post',
+    data,
+  })
+}
+
+export function delGcpBilling(ids: number | number[] | string): Promise<ApiResponse> {
+  return request<ApiResponse>({
+    url: '/monitor/gcp/subject/billing/' + ids,
+    method: 'delete',
+  })
+}
+
+export function acceptGcpBilling(id: number | string): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/subject/billing/' + id + '/accept',
+    method: 'post',
+    timeout: 60000,
+  })
+}
+
+export function checkGcpSubjectConnectivity(subjectId: number | string): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/subject/' + subjectId + '/connectivity/check',
+    method: 'post',
+    timeout: 60000,
+  })
+}
+
 // ==================== 批量开通任务与 JSON ====================
 
 export interface GcpTask {
@@ -146,6 +184,14 @@ export interface GcpTask {
   autoVerify?: number
   verifyModel?: string
   verifyLocation?: string
+  authMode?: string
+  createKey?: number
+  precheckVerify?: number
+  budgetEnabled?: number
+  budgetAmount?: number
+  budgetCurrency?: string
+  budgetThresholds?: string
+  keyValidityDays?: number
   createTime?: string
   [key: string]: unknown
 }
@@ -169,6 +215,14 @@ export interface GcpTaskCreatePayload {
   autoVerify?: number
   verifyModel?: string
   verifyLocation?: string
+  authMode?: string
+  createKey?: number
+  precheckVerify?: number
+  budgetEnabled?: number
+  budgetAmount?: number
+  budgetCurrency?: string
+  budgetThresholds?: string
+  keyValidityDays?: number
   [key: string]: unknown
 }
 
@@ -190,6 +244,11 @@ export interface GcpTaskItem {
   errorMsg?: string
   hasKeyJson?: boolean
   saEmail?: string
+  keyId?: string
+  keyCreateTime?: string
+  keyExpireTime?: string
+  keyStatus?: string
+  verifyErrorType?: string
   createTime?: string
   [key: string]: unknown
 }
@@ -298,5 +357,68 @@ export function exportGcpTaskManifest(taskId: number | string, taskNo?: string):
     '/monitor/gcp/task/' + taskId + '/exportManifest',
     {},
     (taskNo || 'gcp-task') + '_manifest.json'
+  )
+}
+
+export function verifyGcpBatch(
+  taskId: number | string,
+  itemIds?: number[]
+): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/task/' + taskId + '/verifyBatch',
+    method: 'post',
+    data: { itemIds },
+    timeout: 600000,
+  })
+}
+
+export function precheckGcpItem(itemId: number | string): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/task/item/' + itemId + '/precheck',
+    method: 'get',
+    timeout: 60000,
+  })
+}
+
+export function revokeGcpItemKey(itemId: number | string): Promise<ApiResponse<GcpTaskItem>> {
+  return request<ApiResponse<GcpTaskItem>>({
+    url: '/monitor/gcp/task/item/' + itemId + '/revokeKey',
+    method: 'post',
+    timeout: 60000,
+  })
+}
+
+export function listGcpKeyRotation(withinDays?: number): Promise<ApiResponse<GcpTaskItem[]>> {
+  return request<ApiResponse<GcpTaskItem[]>>({
+    url: '/monitor/gcp/task/keyRotation',
+    method: 'get',
+    params: { withinDays },
+  })
+}
+
+export function applyGcpItemBudget(
+  itemId: number | string,
+  data: { amount: string; currency?: string; thresholds?: string }
+): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/task/item/' + itemId + '/budget',
+    method: 'post',
+    data,
+    timeout: 60000,
+  })
+}
+
+export function listGcpItemBudget(itemId: number | string): Promise<ApiResponse<Record<string, unknown>[]>> {
+  return request<ApiResponse<Record<string, unknown>[]>>({
+    url: '/monitor/gcp/task/item/' + itemId + '/budget',
+    method: 'get',
+  })
+}
+
+export function exportGcpAuthScripts(taskId: number | string, taskNo?: string): Promise<void> {
+  return download(
+    '/monitor/gcp/task/' + taskId + '/exportAuthScripts',
+    {},
+    (taskNo || 'gcp-task') + '_auth_scripts.zip'
   )
 }

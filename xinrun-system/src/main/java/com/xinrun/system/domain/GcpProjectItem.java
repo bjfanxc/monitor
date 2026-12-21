@@ -1,7 +1,10 @@
 package com.xinrun.system.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xinrun.common.core.domain.BaseEntity;
+
+import java.util.Date;
 
 /**
  * Provisioned GCP Project item and encrypted SA JSON artifact.
@@ -29,6 +32,27 @@ public class GcpProjectItem extends BaseEntity {
     private Boolean hasKeyJson;
     private String errorMsg;
     private Integer retryCount;
+
+    /**
+     * 密钥治理字段：密钥资源ID（用于吊销/轮换）、创建时间与到期时间。
+     */
+    private String keyId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date keyCreateTime;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date keyExpireTime;
+
+    /**
+     * 密钥状态：ACTIVE / REVOKED / ROTATED。
+     */
+    private String keyStatus;
+
+    /**
+     * 验收错误分类：401/403/404/429/NONE（文档 08 章"常见错误"）。
+     */
+    private String verifyErrorType;
 
     public Long getId() {
         return id;
@@ -164,5 +188,45 @@ public class GcpProjectItem extends BaseEntity {
 
     public void setRetryCount(Integer retryCount) {
         this.retryCount = retryCount;
+    }
+
+    public String getKeyId() {
+        return keyId;
+    }
+
+    public void setKeyId(String keyId) {
+        this.keyId = keyId;
+    }
+
+    public Date getKeyCreateTime() {
+        return keyCreateTime;
+    }
+
+    public void setKeyCreateTime(Date keyCreateTime) {
+        this.keyCreateTime = keyCreateTime;
+    }
+
+    public Date getKeyExpireTime() {
+        return keyExpireTime;
+    }
+
+    public void setKeyExpireTime(Date keyExpireTime) {
+        this.keyExpireTime = keyExpireTime;
+    }
+
+    public String getKeyStatus() {
+        return keyStatus;
+    }
+
+    public void setKeyStatus(String keyStatus) {
+        this.keyStatus = keyStatus;
+    }
+
+    public String getVerifyErrorType() {
+        return verifyErrorType;
+    }
+
+    public void setVerifyErrorType(String verifyErrorType) {
+        this.verifyErrorType = verifyErrorType;
     }
 }

@@ -19,5 +19,17 @@ public interface GcpBatchTaskMapper {
                            @Param("failCount") Integer failCount,
                            @Param("taskStatus") String taskStatus);
 
+    /**
+     * 按状态查询批次任务，用于启动时回收残留 RUNNING 任务。
+     */
+    List<GcpBatchTask> selectTasksByStatus(@Param("taskStatus") String taskStatus);
+
+    /**
+     * 更新任务状态并追加备注（不覆盖原有备注时传 null）。
+     */
+    int updateTaskStatus(@Param("id") Long id,
+                         @Param("taskStatus") String taskStatus,
+                         @Param("remark") String remark);
+
     int deleteGcpBatchTaskByIds(Long[] ids);
 }

@@ -21,5 +21,12 @@ public interface GcpBillingAccountMapper {
 
     int incrementLinkedCount(Long id);
 
+    /**
+     * 删除批次或项目时回滚已绑计数，避免"已绑/上限"永久虚高。
+     */
+    int decrementLinkedCount(Long id);
+
+    int deleteByIds(Long[] ids);
+
     int deleteBySubjectIds(Long[] subjectIds);
 }

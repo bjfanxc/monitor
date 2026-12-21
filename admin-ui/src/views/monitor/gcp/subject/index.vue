@@ -20,8 +20,12 @@ import DictTag from '@/components/DictTag/index.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import RightToolbar from '@/components/RightToolbar/index.vue'
 import {
+  acceptGcpBilling,
+  addManualGcpBilling,
   addGcpSubject,
+  checkGcpSubjectConnectivity,
   checkGcpOrgPolicy,
+  delGcpBilling,
   delGcpSubject,
   exemptGcpOrgPolicy,
   getGcpSubject,
@@ -391,12 +395,154 @@ function handleSaveBillingConfig(row: GcpBillingAccount): void {
     maxProjectLimit: row.maxProjectLimit,
     priority: row.priority,
     status: row.status,
+    settlementType: row.settlementType,
+    settlementCountry: row.settlementCountry,
+    paymentProfileStatus: row.paymentProfileStatus,
+    monthlyEligible: row.monthlyEligible,
+    acceptNote: row.acceptNote,
   })
     .then(() => {
       modal.msgSuccess('结算单配置已更新')
     })
     .catch((error) => {
       console.warn('[monitor/gcp/subject] 保存结算单配置失败', error)
+    })
+}
+
+function settlementLabel(type?: string): string {
+  const map: Record<string, string> = {
+    SELF: '自助扣款',
+    MONTHLY: '月结发票',
+    CONTRACT: '合同/合作伙伴',
+  }
+  if (type && map[type]) {
+    return map[type]
+  }
+  return type || '自助扣款'
+}
+
+function handleConnectivityCheck(row: GcpSubject): void {
+  if (row.id === undefined) return
+  modal.loading('正在校验母体 SA、组织与项目清单...')
+  checkGcpSubjectConnectivity(row.id)
+    .then((res) => {
+      modal.closeLoading()
+      const data = res.data ?? {}
+      const lines: string[] = []
+      lines.push(String(data.message ?? ''))
+      if (data.orgDisplayName) {
+        lines.push('组织：' + String(data.orgDisplayName) + '（' + String(data.orgState ?? '-') + '）')
+      }
+      if (data.folderDisplayName) {
+        lines.push('文件夹：' + String(data.folderDisplayName))
+      }
+      if (data.projectCount !== undefined) {
+        lines.push('项目数：' + String(data.projectCount))
+      }
+      if (data.folderError) {
+        lines.push(String(data.folderError))
+      }
+      if (data.projectError) {
+        lines.push(String(data.projectError))
+      }
+      modal
+        .alert(lines.join('\n'), data.passed ? '连通性自检通过' : '连通性自检未通过', {
+          type: data.passed ? 'success' : 'warning',
+        })
+        .catch(() => {
+          // 忽略关闭
+        })
+      void getList()
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/subject] 连通性自检失败', error)
+      modal.closeLoading()
+    })
+}
+
+function handleAcceptBilling(row: GcpBillingAccount): void {
+  if (row.id === undefined) return
+  modal.loading('正在核对结算账号状态与付款资料...')
+  acceptGcpBilling(row.id)
+    .then((res) => {
+      modal.closeLoading()
+      const data = res.data ?? {}
+      modal
+        .alert(String(data.message ?? '核对完成'), data.verified ? '结算单验收通过' : '结算单验收需关注', {
+          type: data.verified ? 'success' : 'warning',
+        })
+        .catch(() => {
+          // 忽略关闭
+        })
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/subject] 结算单验收核对失败', error)
+      modal.closeLoading()
+    })
+}
+
+function handleDeleteBilling(row: GcpBillingAccount): void {
+  if (row.id === undefined) return
+  const billingId = row.id
+  modal
+    .confirm('确认删除结算单 ' + (row.billingAccountId ?? '') + ' 吗？已绑定项目的结算单不允许删除。')
+    .then(() => delGcpBilling(billingId))
+    .then(() => {
+      modal.msgSuccess('删除成功')
+      loadBillingList()
+    })
+    .catch(() => {
+      // 取消或接口异常
+    })
+}
+
+const manualBillingOpen = ref(false)
+const manualBillingSubmitting = ref(false)
+const manualBillingForm = reactive<GcpBillingAccount>({
+  billingAccountId: undefined,
+  displayName: undefined,
+  currencyCode: 'USD',
+  settlementType: 'SELF',
+  settlementCountry: undefined,
+  paymentProfileStatus: 'UNVERIFIED',
+  monthlyEligible: 0,
+  maxProjectLimit: 0,
+  priority: 10,
+  status: '0',
+})
+
+function openManualBilling(): void {
+  manualBillingForm.billingAccountId = undefined
+  manualBillingForm.displayName = undefined
+  manualBillingForm.currencyCode = 'USD'
+  manualBillingForm.settlementType = 'SELF'
+  manualBillingForm.settlementCountry = undefined
+  manualBillingForm.paymentProfileStatus = 'UNVERIFIED'
+  manualBillingForm.monthlyEligible = 0
+  manualBillingForm.maxProjectLimit = 0
+  manualBillingForm.priority = 10
+  manualBillingForm.status = '0'
+  manualBillingOpen.value = true
+}
+
+function submitManualBilling(): void {
+  if (!currentSubject.value.id) return
+  if (!manualBillingForm.billingAccountId) {
+    modal.msgWarning('请填写结算账号 ID')
+    return
+  }
+  manualBillingSubmitting.value = true
+  addManualGcpBilling({ ...manualBillingForm, subjectId: currentSubject.value.id })
+    .then(() => {
+      modal.msgSuccess('结算单已手动录入')
+      manualBillingOpen.value = false
+      loadBillingList()
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/subject] 手动录入结算单失败', error)
+    })
+    .finally(() => {
+      manualBillingSubmitting.value = false
     })
 }
 
@@ -567,6 +713,15 @@ onMounted(() => {
               检测策略
             </el-button>
             <el-button
+              v-hasPermi="['monitor:gcp:subject:query']"
+              link
+              type="primary"
+              size="small"
+              @click="handleConnectivityCheck(scope.row)"
+            >
+              连通性自检
+            </el-button>
+            <el-button
               v-hasPermi="['monitor:gcp:subject:sync']"
               link
               type="primary"
@@ -701,6 +856,15 @@ onMounted(() => {
             母体：{{ currentSubject.masterSaEmail || '-' }}
           </span>
           <AppButton
+            v-hasPermi="['monitor:gcp:subject:edit']"
+            variant="secondary"
+            size="sm"
+            @click="openManualBilling"
+          >
+            <template #icon><Plus :size="14" /></template>
+            手动录入结算单
+          </AppButton>
+          <AppButton
             v-hasPermi="['monitor:gcp:subject:sync']"
             variant="primary"
             size="sm"
@@ -721,6 +885,41 @@ onMounted(() => {
             show-overflow-tooltip
           />
           <el-table-column label="币种" prop="currencyCode" width="75" align="center" />
+          <el-table-column label="结算方式" width="120" align="center">
+            <template #default="scope">
+              <el-select v-model="scope.row.settlementType" size="small" style="width: 108px">
+                <el-option label="自助扣款" value="SELF" />
+                <el-option label="月结发票" value="MONTHLY" />
+                <el-option label="合同/伙伴" value="CONTRACT" />
+              </el-select>
+              <div
+                v-if="scope.row.settlementType && scope.row.settlementType !== 'SELF' && scope.row.monthlyEligible !== 1"
+                class="form-tip form-tip--warn"
+                :title="settlementLabel(scope.row.settlementType) + '需先向 Google 确认资格'"
+              >
+                资格待确认
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="结算国家" width="110" align="center">
+            <template #default="scope">
+              <el-input v-model="scope.row.settlementCountry" size="small" placeholder="CN" />
+            </template>
+          </el-table-column>
+          <el-table-column label="付款资料" width="120" align="center">
+            <template #default="scope">
+              <el-select v-model="scope.row.paymentProfileStatus" size="small" style="width: 108px">
+                <el-option label="未核对" value="UNVERIFIED" />
+                <el-option label="已核对" value="VERIFIED" />
+                <el-option label="不一致" value="MISMATCH" />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="月结资格" width="90" align="center">
+            <template #default="scope">
+              <el-switch v-model="scope.row.monthlyEligible" :active-value="1" :inactive-value="0" />
+            </template>
+          </el-table-column>
           <el-table-column label="GCP 状态" prop="isOpen" width="95" align="center">
             <template #default="scope">
               <el-tag :type="scope.row.isOpen === 1 ? 'success' : 'danger'" size="small">
@@ -761,7 +960,7 @@ onMounted(() => {
               <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" />
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="90" align="center">
+          <el-table-column label="操作" width="140" align="center" fixed="right">
             <template #default="scope">
               <el-button
                 v-hasPermi="['monitor:gcp:subject:edit']"
@@ -772,11 +971,130 @@ onMounted(() => {
               >
                 保存
               </el-button>
+              <el-button
+                v-hasPermi="['monitor:gcp:subject:sync']"
+                link
+                type="primary"
+                size="small"
+                @click="handleAcceptBilling(scope.row)"
+              >
+                验收
+              </el-button>
+              <el-button
+                v-hasPermi="['monitor:gcp:subject:remove']"
+                link
+                type="danger"
+                size="small"
+                @click="handleDeleteBilling(scope.row)"
+              >
+                删除
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
       </div>
     </el-drawer>
+    <el-dialog
+      v-model="manualBillingOpen"
+      title="手动录入结算单"
+      width="560px"
+      append-to-body
+    >
+      <el-alert
+        title="母体 SA 缺少 billingAccounts.list 权限或使用合同/合作伙伴结算时，可手动录入。手动录入的结算单无法通过 API 自动核对状态。"
+        type="info"
+        show-icon
+        :closable="false"
+        class="page-alert"
+      />
+      <el-form :model="manualBillingForm" label-width="120px">
+        <el-form-item label="结算账号 ID">
+          <el-input
+            v-model="manualBillingForm.billingAccountId"
+            placeholder="例如 01ABCD-EFGH23-IJKL45"
+          />
+        </el-form-item>
+        <el-form-item label="显示名称">
+          <el-input v-model="manualBillingForm.displayName" placeholder="例如 XX公司结算账号" />
+        </el-form-item>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="币种">
+              <el-input v-model="manualBillingForm.currencyCode" placeholder="USD" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="结算方式">
+              <el-select v-model="manualBillingForm.settlementType" style="width: 100%">
+                <el-option label="自助扣款" value="SELF" />
+                <el-option label="月结发票" value="MONTHLY" />
+                <el-option label="合同/合作伙伴" value="CONTRACT" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="结算国家">
+              <el-input v-model="manualBillingForm.settlementCountry" placeholder="例如 CN" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="月结资格">
+              <el-switch
+                v-model="manualBillingForm.monthlyEligible"
+                :active-value="1"
+                :inactive-value="0"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="绑定上限(0不限)">
+              <el-input-number
+                v-model="manualBillingForm.maxProjectLimit"
+                :min="0"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="优先级">
+              <el-input-number v-model="manualBillingForm.priority" :min="1" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="验收备注">
+          <el-input
+            v-model="manualBillingForm.acceptNote"
+            type="textarea"
+            :rows="2"
+            placeholder="可记录付款资料核对、发票信息等"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <AppButton
+            variant="primary"
+            size="sm"
+            :loading="manualBillingSubmitting"
+            @click="submitManualBilling"
+          >
+            确 定
+          </AppButton>
+          <AppButton
+            variant="secondary"
+            size="sm"
+            :disabled="manualBillingSubmitting"
+            @click="manualBillingOpen = false"
+          >
+            取 消
+          </AppButton>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -856,6 +1174,12 @@ onMounted(() => {
 
 .form-tip--inline {
   margin-left: 10px;
+}
+
+.form-tip--warn {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-warning, #e6a23c);
 }
 
 .dialog-footer {

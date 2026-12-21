@@ -37,6 +37,26 @@ public class GcpRestClient {
     private static final String DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
     private static final String KEY_CREATION_CONSTRAINT = "iam.disableServiceAccountKeyCreation";
 
+    /**
+     * 无数据驻留要求的全局端点。文档 05 章：global 端点不提供数据驻留保证。
+     */
+    public static final String LOCATION_GLOBAL = "global";
+
+    /**
+     * 支持数据驻留的区域端点白名单（Vertex Gemini 常用区域）。
+     * 文档 05 章：有数据处理地区要求时应选择同时满足企业政策和模型支持范围的地区端点。
+     */
+    public static final List<String> RESIDENCY_LOCATIONS = List.of(
+            "us-central1", "us-east1", "us-east4", "us-east5", "us-south1", "us-west1", "us-west4",
+            "northamerica-northeast1",
+            "southamerica-east1",
+            "europe-west1", "europe-west2", "europe-west3", "europe-west4", "europe-west6",
+            "europe-west8", "europe-west9", "europe-north1", "europe-central2",
+            "asia-east1", "asia-east2", "asia-northeast1", "asia-northeast3",
+            "asia-south1", "asia-southeast1", "asia-southeast2",
+            "australia-southeast1", "me-central1", "me-central2", "africa-south1"
+    );
+
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
             .build();
@@ -88,6 +108,7 @@ public class GcpRestClient {
         private String displayName;
         private String currencyCode;
         private boolean open;
+        private boolean masterBilling;
 
         public String getName() {
             return name;
@@ -128,6 +149,14 @@ public class GcpRestClient {
         public void setOpen(boolean open) {
             this.open = open;
         }
+
+        public boolean isMasterBilling() {
+            return masterBilling;
+        }
+
+        public void setMasterBilling(boolean masterBilling) {
+            this.masterBilling = masterBilling;
+        }
     }
 
     public static class PolicyCheckResult {
@@ -145,6 +174,225 @@ public class GcpRestClient {
 
         public String getMessage() {
             return message;
+        }
+    }
+
+    /**
+     * 服务账号密钥元数据（不含私钥），用于密钥治理：到期轮换、调用归属与吊销。
+     */
+    public static class ServiceAccountKeyInfo {
+        private String name;
+        private String keyId;
+        private String keyAlgorithm;
+        private String keyOrigin;
+        private String validAfterTime;
+        private String validBeforeTime;
+        private boolean userManaged;
+        private String privateKeyJson;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getKeyId() {
+            return keyId;
+        }
+
+        public void setKeyId(String keyId) {
+            this.keyId = keyId;
+        }
+
+        public String getKeyAlgorithm() {
+            return keyAlgorithm;
+        }
+
+        public void setKeyAlgorithm(String keyAlgorithm) {
+            this.keyAlgorithm = keyAlgorithm;
+        }
+
+        public String getKeyOrigin() {
+            return keyOrigin;
+        }
+
+        public void setKeyOrigin(String keyOrigin) {
+            this.keyOrigin = keyOrigin;
+        }
+
+        public String getValidAfterTime() {
+            return validAfterTime;
+        }
+
+        public void setValidAfterTime(String validAfterTime) {
+            this.validAfterTime = validAfterTime;
+        }
+
+        public String getValidBeforeTime() {
+            return validBeforeTime;
+        }
+
+        public void setValidBeforeTime(String validBeforeTime) {
+            this.validBeforeTime = validBeforeTime;
+        }
+
+        public boolean isUserManaged() {
+            return userManaged;
+        }
+
+        public void setUserManaged(boolean userManaged) {
+            this.userManaged = userManaged;
+        }
+
+        /**
+         * 仅在创建密钥时携带私钥明文，列表/查询接口始终为 null，避免误泄漏。
+         */
+        public String getPrivateKeyJson() {
+            return privateKeyJson;
+        }
+
+        public void setPrivateKeyJson(String privateKeyJson) {
+            this.privateKeyJson = privateKeyJson;
+        }
+    }
+
+    /**
+     * 验收前置校验结果：项目结算账号、Vertex API 启用状态、端点地区驻留能力。
+     */
+    public static class VerifyPrecheck {
+        private boolean passed;
+        private String billingAccountName;
+        private boolean billingLinked;
+        private boolean vertexApiEnabled;
+        private String enabledServiceName;
+        private boolean residencyGuaranteed;
+        private String message;
+
+        public boolean isPassed() {
+            return passed;
+        }
+
+        public void setPassed(boolean passed) {
+            this.passed = passed;
+        }
+
+        public String getBillingAccountName() {
+            return billingAccountName;
+        }
+
+        public void setBillingAccountName(String billingAccountName) {
+            this.billingAccountName = billingAccountName;
+        }
+
+        public boolean isBillingLinked() {
+            return billingLinked;
+        }
+
+        public void setBillingLinked(boolean billingLinked) {
+            this.billingLinked = billingLinked;
+        }
+
+        public boolean isVertexApiEnabled() {
+            return vertexApiEnabled;
+        }
+
+        public void setVertexApiEnabled(boolean vertexApiEnabled) {
+            this.vertexApiEnabled = vertexApiEnabled;
+        }
+
+        public String getEnabledServiceName() {
+            return enabledServiceName;
+        }
+
+        public void setEnabledServiceName(String enabledServiceName) {
+            this.enabledServiceName = enabledServiceName;
+        }
+
+        public boolean isResidencyGuaranteed() {
+            return residencyGuaranteed;
+        }
+
+        public void setResidencyGuaranteed(boolean residencyGuaranteed) {
+            this.residencyGuaranteed = residencyGuaranteed;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+
+        public void setMessage(String message) {
+            this.message = message;
+        }
+    }
+
+    /**
+     * Cloud Billing Budget 配置快照。
+     */
+    public static class BudgetInfo {
+        private String name;
+        private String displayName;
+        private String amountUnits;
+        private String currencyCode;
+        private String budgetFilter;
+        private String thresholdRules;
+        private boolean exists;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public void setDisplayName(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String getAmountUnits() {
+            return amountUnits;
+        }
+
+        public void setAmountUnits(String amountUnits) {
+            this.amountUnits = amountUnits;
+        }
+
+        public String getCurrencyCode() {
+            return currencyCode;
+        }
+
+        public void setCurrencyCode(String currencyCode) {
+            this.currencyCode = currencyCode;
+        }
+
+        public String getBudgetFilter() {
+            return budgetFilter;
+        }
+
+        public void setBudgetFilter(String budgetFilter) {
+            this.budgetFilter = budgetFilter;
+        }
+
+        public String getThresholdRules() {
+            return thresholdRules;
+        }
+
+        public void setThresholdRules(String thresholdRules) {
+            this.thresholdRules = thresholdRules;
+        }
+
+        public boolean isExists() {
+            return exists;
+        }
+
+        public void setExists(boolean exists) {
+            this.exists = exists;
         }
     }
 
@@ -245,6 +493,111 @@ public class GcpRestClient {
     }
 
     /**
+     * 读取单个结算账号详情，用于验收核对（文档 03 章"验收"段）。
+     */
+    public BillingAccountInfo getBillingAccount(String accessToken, String billingAccountName) {
+        JSONObject item = sendJsonWithRetry(
+                "GET",
+                "https://cloudbilling.googleapis.com/v1/" + billingAccountName,
+                accessToken,
+                null,
+                2,
+                1_500L
+        );
+        BillingAccountInfo info = new BillingAccountInfo();
+        info.setName(StringUtils.defaultString(item.getString("name"), billingAccountName));
+        info.setBillingAccountId(info.getName().startsWith("billingAccounts/")
+                ? info.getName().substring("billingAccounts/".length()) : info.getName());
+        info.setDisplayName(StringUtils.defaultString(item.getString("displayName"), info.getBillingAccountId()));
+        info.setCurrencyCode(StringUtils.defaultString(item.getString("currencyCode"), ""));
+        info.setOpen(item.getBooleanValue("open"));
+        info.setMasterBilling(item.getBooleanValue("masterBillingAccount"));
+        return info;
+    }
+
+    /**
+     * 读取 Organization 信息，用于主体连通性自检（文档 02 章步骤 3）。
+     */
+    public JSONObject getOrganization(String accessToken, String orgId) {
+        return sendJsonWithRetry(
+                "GET",
+                "https://cloudresourcemanager.googleapis.com/v3/organizations/" + orgId,
+                accessToken,
+                null,
+                2,
+                1_500L
+        );
+    }
+
+    /**
+     * 读取 Folder 信息，用于校验主体 Folder 是否可达。
+     */
+    public JSONObject getFolder(String accessToken, String folderId) {
+        return sendJsonWithRetry(
+                "GET",
+                "https://cloudresourcemanager.googleapis.com/v3/folders/" + folderId,
+                accessToken,
+                null,
+                2,
+                1_500L
+        );
+    }
+
+    /**
+     * 列出父级资源下的项目，用于存量项目盘点（文档 01/04 章）。
+     */
+    public List<JSONObject> listProjectsUnder(String accessToken, String parentResource) {
+        List<JSONObject> result = new ArrayList<>();
+        String pageToken = null;
+        do {
+            String url = "https://cloudresourcemanager.googleapis.com/v3/projects?parent="
+                    + urlEncode(parentResource) + "&pageSize=100";
+            if (StringUtils.isNotEmpty(pageToken)) {
+                url += "&pageToken=" + urlEncode(pageToken);
+            }
+            JSONObject resp = sendJsonWithRetry("GET", url, accessToken, null, 2, 1_500L);
+            JSONArray projects = resp.getJSONArray("projects");
+            if (projects != null) {
+                for (int i = 0; i < projects.size(); i++) {
+                    JSONObject item = projects.getJSONObject(i);
+                    if (item != null) {
+                        result.add(item);
+                    }
+                }
+            }
+            pageToken = resp.getString("nextPageToken");
+        } while (StringUtils.isNotEmpty(pageToken));
+        return result;
+    }
+
+    /**
+     * 列出父级资源下的文件夹，用于选择目标文件夹。
+     */
+    public List<JSONObject> listFoldersUnder(String accessToken, String parentResource) {
+        List<JSONObject> result = new ArrayList<>();
+        String pageToken = null;
+        do {
+            String url = "https://cloudresourcemanager.googleapis.com/v3/folders?parent="
+                    + urlEncode(parentResource) + "&pageSize=100";
+            if (StringUtils.isNotEmpty(pageToken)) {
+                url += "&pageToken=" + urlEncode(pageToken);
+            }
+            JSONObject resp = sendJsonWithRetry("GET", url, accessToken, null, 2, 1_500L);
+            JSONArray folders = resp.getJSONArray("folders");
+            if (folders != null) {
+                for (int i = 0; i < folders.size(); i++) {
+                    JSONObject item = folders.getJSONObject(i);
+                    if (item != null) {
+                        result.add(item);
+                    }
+                }
+            }
+            pageToken = resp.getString("nextPageToken");
+        } while (StringUtils.isNotEmpty(pageToken));
+        return result;
+    }
+
+    /**
      * Check whether constraints/iam.disableServiceAccountKeyCreation blocks key creation on the parent resource.
      */
     public PolicyCheckResult checkKeyCreationPolicy(String accessToken, String masterProjectId, String parentResource) {
@@ -257,7 +610,14 @@ public class GcpRestClient {
             return interpretEffectivePolicy(resp, parentResource);
         } catch (GcpApiException e) {
             if (e.getHttpStatus() == 404) {
-                return new PolicyCheckResult("ALLOWED", "未检测到禁用策略（" + parentResource + " 允许创建服务账号密钥）");
+                // 404 表示 parent 资源不存在或母体 SA 无法读取该层策略，并不代表策略已放行。
+                // 新组织（2024-05-03 之后创建）默认启用 disableServiceAccountKeyCreation，
+                // 此时 getEffectivePolicy 会返回继承的 enforce=true，而不是 404。
+                // 因此这里必须保持 UNKNOWN 让用户复核，不能乐观判定为 ALLOWED。
+                return new PolicyCheckResult("UNKNOWN",
+                        "无法确认密钥策略（" + parentResource + " 返回 404）：请核对 Organization ID / Folder ID 是否正确，"
+                                + "以及母体 SA 是否具备 Org Policy Viewer (roles/orgpolicy.policyViewer) 权限。"
+                                + "未确认前请勿批量建 Key，可改用 ADC 或工作负载身份认证。");
             }
             if (e.getHttpStatus() == 403) {
                 return new PolicyCheckResult("ERROR", "检测受阻(403)：母体 SA 需具备 Org Policy Viewer 权限，且母体项目需启用 orgpolicy.googleapis.com。详情：" + e.getMessage());
@@ -550,6 +910,13 @@ public class GcpRestClient {
     }
 
     public String createServiceAccountKeyJson(String accessToken, String projectId, String saEmail) {
+        return createServiceAccountKey(accessToken, projectId, saEmail).getPrivateKeyJson();
+    }
+
+    /**
+     * 创建 SA 密钥并同时返回密钥资源名，便于后续轮换与吊销。
+     */
+    public ServiceAccountKeyInfo createServiceAccountKey(String accessToken, String projectId, String saEmail) {
         JSONObject body = new JSONObject();
         body.put("privateKeyType", "TYPE_GOOGLE_CREDENTIALS_FILE");
         body.put("keyAlgorithm", "KEY_ALG_RSA_2048");
@@ -565,7 +932,255 @@ public class GcpRestClient {
         if (StringUtils.isEmpty(privateKeyData)) {
             throw new GcpApiException(500, "EMPTY_KEY_DATA", "GCP 未返回 privateKeyData");
         }
-        return new String(Base64.getDecoder().decode(privateKeyData), StandardCharsets.UTF_8);
+        ServiceAccountKeyInfo info = new ServiceAccountKeyInfo();
+        String keyName = StringUtils.defaultString(resp.getString("name"), "");
+        info.setName(keyName);
+        info.setKeyId(extractKeyId(keyName));
+        info.setKeyAlgorithm(StringUtils.defaultString(resp.getString("keyAlgorithm"), "KEY_ALG_RSA_2048"));
+        info.setKeyOrigin(StringUtils.defaultString(resp.getString("keyOrigin"), "GOOGLE_PROVIDED"));
+        info.setValidAfterTime(StringUtils.defaultString(resp.getString("validAfterTime"), ""));
+        info.setValidBeforeTime(StringUtils.defaultString(resp.getString("validBeforeTime"), ""));
+        info.setUserManaged(true);
+        info.setPrivateKeyJson(new String(Base64.getDecoder().decode(privateKeyData), StandardCharsets.UTF_8));
+        return info;
+    }
+
+    /**
+     * 列出服务账号下的用户自管密钥（用于密钥治理体检）。
+     */
+    public List<ServiceAccountKeyInfo> listServiceAccountKeys(String accessToken, String projectId, String saEmail) {
+        List<ServiceAccountKeyInfo> result = new ArrayList<>();
+        String url = "https://iam.googleapis.com/v1/projects/" + projectId + "/serviceAccounts/" + saEmail
+                + "/keys?keyTypes=USER_MANAGED";
+        JSONObject resp = sendJsonWithRetry("GET", url, accessToken, null, 2, 1_500L);
+        JSONArray keys = resp.getJSONArray("keys");
+        if (keys == null) {
+            return result;
+        }
+        for (int i = 0; i < keys.size(); i++) {
+            JSONObject item = keys.getJSONObject(i);
+            if (item == null) {
+                continue;
+            }
+            ServiceAccountKeyInfo info = new ServiceAccountKeyInfo();
+            String keyName = StringUtils.defaultString(item.getString("name"), "");
+            info.setName(keyName);
+            info.setKeyId(extractKeyId(keyName));
+            info.setKeyAlgorithm(StringUtils.defaultString(item.getString("keyAlgorithm"), ""));
+            info.setKeyOrigin(StringUtils.defaultString(item.getString("keyOrigin"), ""));
+            info.setValidAfterTime(StringUtils.defaultString(item.getString("validAfterTime"), ""));
+            info.setValidBeforeTime(StringUtils.defaultString(item.getString("validBeforeTime"), ""));
+            info.setUserManaged(true);
+            result.add(info);
+        }
+        return result;
+    }
+
+    /**
+     * 吊销（删除）指定的用户自管密钥。文档 06 章"密钥治理"要求可回收异常/过期密钥。
+     */
+    public void deleteServiceAccountKey(String accessToken, String projectId, String saEmail, String keyId) {
+        if (StringUtils.isEmpty(keyId)) {
+            throw new GcpApiException(400, "INVALID_ARGUMENT", "密钥ID不能为空");
+        }
+        String url = "https://iam.googleapis.com/v1/projects/" + projectId + "/serviceAccounts/" + saEmail
+                + "/keys/" + keyId;
+        sendJsonWithRetry("DELETE", url, accessToken, null, 2, 1_500L);
+    }
+
+    private String extractKeyId(String keyName) {
+        if (StringUtils.isEmpty(keyName)) {
+            return "";
+        }
+        int idx = keyName.lastIndexOf('/');
+        return idx >= 0 ? keyName.substring(idx + 1) : keyName;
+    }
+
+    /**
+     * 验收前置校验（文档 05 章步骤 1-2）：
+     * 确认项目已关联预期结算账号、Vertex API 已启用，并判定端点地区是否具备数据驻留保证。
+     */
+    public VerifyPrecheck precheckVerify(String accessToken, String projectId, String location, String expectedBillingName) {
+        VerifyPrecheck result = new VerifyPrecheck();
+        List<String> problems = new ArrayList<>();
+
+        // 1. 结算账号
+        try {
+            JSONObject billingInfo = sendJsonWithRetry(
+                    "GET",
+                    "https://cloudbilling.googleapis.com/v1/projects/" + projectId + "/billingInfo",
+                    accessToken,
+                    null,
+                    2,
+                    1_500L
+            );
+            String actualBilling = StringUtils.defaultString(billingInfo.getString("billingAccountName"), "");
+            result.setBillingAccountName(actualBilling);
+            boolean linked = StringUtils.isNotEmpty(actualBilling);
+            result.setBillingLinked(linked);
+            if (!linked) {
+                problems.add("项目未关联结算账号");
+            } else if (StringUtils.isNotEmpty(expectedBillingName) && !expectedBillingName.equals(actualBilling)) {
+                problems.add("项目结算账号为 " + actualBilling + "，与本批次记录 " + expectedBillingName + " 不一致");
+            }
+        } catch (GcpApiException e) {
+            result.setBillingLinked(false);
+            problems.add("读取项目结算信息失败(" + e.getHttpStatus() + ")：" + e.getMessage());
+        }
+
+        // 2. Vertex API 启用状态
+        try {
+            JSONObject service = sendJsonWithRetry(
+                    "GET",
+                    "https://serviceusage.googleapis.com/v1/projects/" + projectId
+                            + "/services/aiplatform.googleapis.com",
+                    accessToken,
+                    null,
+                    2,
+                    1_500L
+            );
+            String state = StringUtils.defaultString(service.getString("state"), "");
+            result.setEnabledServiceName(state);
+            boolean enabled = "ENABLED".equals(state);
+            result.setVertexApiEnabled(enabled);
+            if (!enabled) {
+                problems.add("aiplatform.googleapis.com 当前状态为 " + StringUtils.defaultIfEmpty(state, "UNKNOWN") + "，尚未启用");
+            }
+        } catch (GcpApiException e) {
+            result.setVertexApiEnabled(false);
+            problems.add("查询 aiplatform.googleapis.com 启用状态失败(" + e.getHttpStatus() + ")：" + e.getMessage());
+        }
+
+        // 3. 数据驻留
+        String loc = StringUtils.defaultIfEmpty(location, LOCATION_GLOBAL);
+        boolean residency = !LOCATION_GLOBAL.equalsIgnoreCase(loc);
+        result.setResidencyGuaranteed(residency);
+
+        result.setPassed(problems.isEmpty());
+        StringBuilder msg = new StringBuilder();
+        if (problems.isEmpty()) {
+            msg.append("前置校验通过：结算账号 ").append(StringUtils.defaultIfEmpty(result.getBillingAccountName(), "-"))
+                    .append("，Vertex API 已启用");
+        } else {
+            msg.append(String.join("；", problems));
+        }
+        if (!residency) {
+            msg.append("。注意：global 端点不提供数据驻留保证，如有驻留要求请改用区域端点");
+        }
+        result.setMessage(msg.toString());
+        return result;
+    }
+
+    /**
+     * 校验端点地区是否在支持列表内，返回规范化后的地区名。
+     */
+    public String normalizeLocation(String location) {
+        String loc = StringUtils.trimToEmpty(location);
+        if (StringUtils.isEmpty(loc)) {
+            return LOCATION_GLOBAL;
+        }
+        if (LOCATION_GLOBAL.equalsIgnoreCase(loc)) {
+            return LOCATION_GLOBAL;
+        }
+        if (RESIDENCY_LOCATIONS.contains(loc)) {
+            return loc;
+        }
+        throw new GcpApiException(400, "INVALID_ARGUMENT",
+                "不支持的端点地区: " + loc + "。可选 global 或 " + String.join("/", RESIDENCY_LOCATIONS));
+    }
+
+    /**
+     * 读取结算账号下的预算配置（文档 04 章步骤 2：Budgets & alerts）。
+     */
+    public List<BudgetInfo> listBudgets(String accessToken, String billingAccountName, String quotaProjectId) {
+        List<BudgetInfo> result = new ArrayList<>();
+        String url = "https://billingbudgets.googleapis.com/v1/" + billingAccountName + "/budgets?pageSize=100";
+        String pageToken = null;
+        do {
+            String requestUrl = StringUtils.isNotEmpty(pageToken) ? url + "&pageToken=" + urlEncode(pageToken) : url;
+            JSONObject resp = sendJsonWithQuotaProject("GET", requestUrl, accessToken, quotaProjectId, null);
+            JSONArray budgets = resp.getJSONArray("budgets");
+            if (budgets != null) {
+                for (int i = 0; i < budgets.size(); i++) {
+                    JSONObject item = budgets.getJSONObject(i);
+                    if (item == null) {
+                        continue;
+                    }
+                    BudgetInfo info = new BudgetInfo();
+                    info.setExists(true);
+                    info.setName(StringUtils.defaultString(item.getString("name"), ""));
+                    info.setDisplayName(StringUtils.defaultString(item.getString("displayName"), ""));
+                    JSONObject amount = item.getJSONObject("amount");
+                    if (amount != null && amount.getJSONObject("specifiedAmount") != null) {
+                        JSONObject specified = amount.getJSONObject("specifiedAmount");
+                        info.setAmountUnits(StringUtils.defaultString(specified.getString("units"), "0"));
+                        info.setCurrencyCode(StringUtils.defaultString(specified.getString("currencyCode"), ""));
+                    }
+                    JSONObject filter = item.getJSONObject("budgetFilter");
+                    info.setBudgetFilter(filter != null ? filter.toJSONString() : "");
+                    JSONArray rules = item.getJSONArray("thresholdRules");
+                    info.setThresholdRules(rules != null ? rules.toJSONString() : "");
+                    result.add(info);
+                }
+            }
+            pageToken = resp.getString("nextPageToken");
+        } while (StringUtils.isNotEmpty(pageToken));
+        return result;
+    }
+
+    /**
+     * 创建或更新项目级预算与阈值告警（50%/90%/100%）。
+     */
+    public BudgetInfo upsertProjectBudget(String accessToken, String billingAccountName, String projectNumber,
+                                          String displayName, String amountUnits, String currencyCode,
+                                          List<Integer> percentThresholds, String quotaProjectId) {
+        if (StringUtils.isEmpty(billingAccountName)) {
+            throw new GcpApiException(400, "INVALID_ARGUMENT", "结算账号资源名不能为空");
+        }
+        if (StringUtils.isEmpty(projectNumber)) {
+            throw new GcpApiException(400, "INVALID_ARGUMENT", "项目编号不能为空，无法绑定预算范围");
+        }
+        JSONObject amount = new JSONObject();
+        JSONObject specified = new JSONObject();
+        specified.put("currencyCode", StringUtils.defaultIfEmpty(currencyCode, "USD"));
+        specified.put("units", StringUtils.defaultIfEmpty(amountUnits, "0"));
+        amount.put("specifiedAmount", specified);
+
+        JSONObject filter = new JSONObject();
+        JSONArray projects = new JSONArray();
+        projects.add("projects/" + projectNumber);
+        filter.put("projects", projects);
+
+        JSONArray rules = new JSONArray();
+        for (Integer pct : percentThresholds) {
+            JSONObject threshold = new JSONObject();
+            threshold.put("thresholdPercent", pct / 100.0);
+            threshold.put("spendBasis", "CURRENT_SPEND");
+            rules.add(threshold);
+        }
+
+        JSONObject body = new JSONObject();
+        body.put("displayName", StringUtils.defaultIfEmpty(displayName, "gcp-" + projectNumber + "-budget"));
+        body.put("budgetFilter", filter);
+        body.put("amount", amount);
+        body.put("thresholdRules", rules);
+
+        JSONObject resp = sendJsonWithQuotaProject(
+                "POST",
+                "https://billingbudgets.googleapis.com/v1/" + billingAccountName + "/budgets",
+                accessToken,
+                quotaProjectId,
+                body
+        );
+        BudgetInfo info = new BudgetInfo();
+        info.setExists(true);
+        info.setName(StringUtils.defaultString(resp.getString("name"), ""));
+        info.setDisplayName(StringUtils.defaultString(resp.getString("displayName"), ""));
+        info.setAmountUnits(amountUnits);
+        info.setCurrencyCode(specified.getString("currencyCode"));
+        info.setBudgetFilter(filter.toJSONString());
+        info.setThresholdRules(rules.toJSONString());
+        return info;
     }
 
     public String verifyVertexGemini(String childSaJson, String projectId, String location, String model) {
@@ -701,6 +1316,9 @@ public class GcpRestClient {
                 break;
             case "PATCH":
                 builder.method("PATCH", HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8));
+                break;
+            case "DELETE":
+                builder.DELETE();
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported HTTP method: " + method);
