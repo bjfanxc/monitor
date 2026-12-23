@@ -61,6 +61,11 @@ public interface IGcpProvisionService {
                                            String thresholds, String operator);
 
     /**
+     * 为选中的项目批量手动绑定结算单，返回成功/失败/跳过数量及失败明细。
+     */
+    Map<String, Object> bindItemsBilling(Long taskId, List<Long> itemIds, Long billingAccountId, String operator);
+
+    /**
      * 读取指定项目已配置的预算列表。
      */
     List<GcpRestClient.BudgetInfo> listProjectBudgets(Long itemId);

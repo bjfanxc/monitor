@@ -613,6 +613,110 @@ public class GcpProvisionServiceImpl implements IGcpProvisionService {
     }
 
     @Override
+    public Map<String, Object> bindItemsBilling(Long taskId, List<Long> itemIds, Long billingAccountId, String operator) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            throw new ServiceException("请选择需要绑定结算单的项目");
+        }
+        if (billingAccountId == null) {
+            throw new ServiceException("请选择要绑定的结算单");
+        }
+        GcpBillingAccount billing = billingAccountMapper.selectGcpBillingAccountById(billingAccountId);
+        if (billing == null) {
+            throw new ServiceException("所选结算单不存在");
+        }
+        if (!Integer.valueOf(1).equals(billing.getIsOpen()) || !"0".equals(billing.getStatus())) {
+            throw new ServiceException("所选结算单未启用或已关闭");
+        }
+
+        List<GcpProjectItem> targets = new ArrayList<>();
+        int skipped = 0;
+        for (Long itemId : itemIds) {
+            GcpProjectItem item = itemMapper.selectGcpProjectItemById(itemId);
+            if (item == null) {
+                throw new ServiceException("项目明细不存在: " + itemId);
+            }
+            if (taskId != null && !taskId.equals(item.getTaskId())) {
+                throw new ServiceException("存在不属于当前批次的项目，请刷新后重试");
+            }
+            if (runningTaskIds.contains(item.getTaskId()) || runningItemIds.contains(item.getId())) {
+                throw new ServiceException("批次任务正在执行中，请等待任务结束后再绑定结算单");
+            }
+            if (Step.fromName(item.getLastSuccessStep()).order < Step.PROJECT_CREATED.order) {
+                throw new ServiceException("项目 " + StringUtils.defaultIfEmpty(item.getProjectId(), String.valueOf(itemId))
+                        + " 尚未创建成功，无法绑定结算单");
+            }
+            if (item.getBillingAccountId() != null || StringUtils.isNotEmpty(item.getBillingAccountName())) {
+                skipped++;
+                continue;
+            }
+            targets.add(item);
+        }
+        if (targets.isEmpty()) {
+            throw new ServiceException("所选项目均已绑定结算单，无需重复绑定");
+        }
+
+        Long subjectId = targets.get(0).getSubjectId();
+        for (GcpProjectItem item : targets) {
+            if (subjectId == null || !subjectId.equals(item.getSubjectId())) {
+                throw new ServiceException("所选项目不属于同一企业主体，无法批量绑定同一结算单");
+            }
+        }
+        if (!subjectId.equals(billing.getSubjectId())) {
+            throw new ServiceException("所选结算单不属于项目对应的企业主体");
+        }
+        int maxLimit = billing.getMaxProjectLimit() != null ? billing.getMaxProjectLimit() : 0;
+        int linked = billing.getLinkedCount() != null ? billing.getLinkedCount() : 0;
+        if (maxLimit > 0 && linked + targets.size() > maxLimit) {
+            throw new ServiceException("所选结算单剩余可绑定项目数不足（剩余 " + Math.max(0, maxLimit - linked) + " 个）");
+        }
+
+        GcpSubject subject = subjectMapper.selectGcpSubjectById(subjectId);
+        if (subject == null || StringUtils.isEmpty(subject.getMasterSaJsonEnc())) {
+            throw new ServiceException("企业主体不存在或未配置母体 SA JSON");
+        }
+        String masterToken;
+        try {
+            masterToken = gcpRestClient.getAccessToken(cryptoService.decrypt(subject.getMasterSaJsonEnc()));
+        } catch (GcpApiException e) {
+            throw new ServiceException("母体 SA 鉴权失败: " + e.getMessage());
+        }
+
+        int success = 0;
+        List<Map<String, Object>> failures = new ArrayList<>();
+        for (GcpProjectItem item : targets) {
+            try {
+                gcpRestClient.linkBillingAccount(masterToken, item.getProjectId(), billing.getBillingAccountName());
+                GcpProjectItem update = new GcpProjectItem();
+                update.setId(item.getId());
+                update.setBillingAccountId(billing.getId());
+                update.setBillingAccountName(billing.getBillingAccountName());
+                if (needsStep(item.getLastSuccessStep(), Step.BILLING_LINKED)) {
+                    update.setLastSuccessStep(Step.BILLING_LINKED.name());
+                }
+                itemMapper.updateGcpProjectItem(update);
+                billingAccountMapper.incrementLinkedCount(billing.getId());
+                success++;
+            } catch (Exception e) {
+                log.warn("Manual bind billing failed for project {}: {}", item.getProjectId(), e.getMessage());
+                Map<String, Object> failure = new LinkedHashMap<>();
+                failure.put("itemId", item.getId());
+                failure.put("projectId", item.getProjectId());
+                failure.put("message", StringUtils.defaultString(e.getMessage(), "绑定失败"));
+                failures.add(failure);
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total", itemIds.size());
+        result.put("successCount", success);
+        result.put("failCount", failures.size());
+        result.put("skippedCount", skipped);
+        result.put("operator", operator);
+        result.put("failures", failures);
+        return result;
+    }
+
+    @Override
     public List<GcpRestClient.BudgetInfo> listProjectBudgets(Long itemId) {
         GcpProjectItem item = itemMapper.selectGcpProjectItemById(itemId);
         if (item == null) {
@@ -912,27 +1016,32 @@ public class GcpProvisionServiceImpl implements IGcpProvisionService {
                 advanceItemStep(item, Step.PROJECT_CREATED);
             }
 
-            // Step 2: Link Billing Account
+            // Step 2: Link Billing Account（无可用结算单时跳过，允许创建后手动绑定）
             if (needsStep(item.getLastSuccessStep(), Step.BILLING_LINKED)) {
                 GcpBillingAccount billing = resolveBillingForItem(task);
-                try {
-                    gcpRestClient.linkBillingAccount(masterToken, item.getProjectId(), billing.getBillingAccountName());
-                } catch (GcpApiException linkEx) {
-                    if (task.getBillingAccountId() == null && isBillingQuotaError(linkEx)) {
-                        GcpBillingAccount fallback = resolveFallbackBilling(task.getSubjectId(), billing.getId());
-                        if (fallback == null) {
+                if (billing != null) {
+                    try {
+                        gcpRestClient.linkBillingAccount(masterToken, item.getProjectId(), billing.getBillingAccountName());
+                    } catch (GcpApiException linkEx) {
+                        if (task.getBillingAccountId() == null && isBillingQuotaError(linkEx)) {
+                            GcpBillingAccount fallback = resolveFallbackBilling(task.getSubjectId(), billing.getId());
+                            if (fallback == null) {
+                                throw linkEx;
+                            }
+                            billing = fallback;
+                            gcpRestClient.linkBillingAccount(masterToken, item.getProjectId(), billing.getBillingAccountName());
+                        } else {
                             throw linkEx;
                         }
-                        billing = fallback;
-                        gcpRestClient.linkBillingAccount(masterToken, item.getProjectId(), billing.getBillingAccountName());
-                    } else {
-                        throw linkEx;
                     }
+                    billingAccountMapper.incrementLinkedCount(billing.getId());
+                    item.setBillingAccountId(billing.getId());
+                    item.setBillingAccountName(billing.getBillingAccountName());
+                    advanceItemStep(item, Step.BILLING_LINKED);
+                } else {
+                    log.info("No available billing account for subject {}, skip billing link for project {}",
+                            task.getSubjectId(), item.getProjectId());
                 }
-                billingAccountMapper.incrementLinkedCount(billing.getId());
-                item.setBillingAccountId(billing.getId());
-                item.setBillingAccountName(billing.getBillingAccountName());
-                advanceItemStep(item, Step.BILLING_LINKED);
             }
 
             // Step 3: Batch Enable APIs (IAM + Vertex AI etc.)
@@ -995,6 +1104,11 @@ public class GcpProvisionServiceImpl implements IGcpProvisionService {
                     item.setVerifyErrorType("NONE");
                     item.setVerifyMsg("认证方式为 " + StringUtils.defaultIfEmpty(task.getAuthMode(), AUTH_MODE_JSON_KEY)
                             + "，未生成 JSON 密钥；请按文档 07 章使用 ADC 或工作负载身份本地验证");
+                } else if (item.getBillingAccountId() == null
+                        && StringUtils.isEmpty(item.getBillingAccountName())) {
+                    item.setVerifyStatus("SKIPPED");
+                    item.setVerifyErrorType("NONE");
+                    item.setVerifyMsg("项目尚未绑定结算单，已跳过自动验收；请手动绑定结算单后再验收");
                 } else {
                     try {
                         // 验收前置校验（文档 05 章步骤 1-2）
@@ -1175,7 +1289,8 @@ public class GcpProvisionServiceImpl implements IGcpProvisionService {
         }
         List<GcpBillingAccount> available = billingAccountMapper.selectAvailableBySubjectId(task.getSubjectId());
         if (available.isEmpty()) {
-            throw new ServiceException("该主体下没有可用（开启且未达上限）的结算单");
+            // 没有可用结算单时跳过自动绑定，允许先完成项目创建，后续手动绑定。
+            return null;
         }
         return available.get(0);
     }
@@ -1318,23 +1433,20 @@ public class GcpProvisionServiceImpl implements IGcpProvisionService {
     }
 
     private void validateBillingSelection(Long subjectId, Long billingAccountId) {
-        if (billingAccountId != null) {
-            GcpBillingAccount acc = billingAccountMapper.selectGcpBillingAccountById(billingAccountId);
-            if (acc == null || !subjectId.equals(acc.getSubjectId())) {
-                throw new ServiceException("所选结算单不属于该主体");
-            }
-            if (!Integer.valueOf(1).equals(acc.getIsOpen()) || !"0".equals(acc.getStatus())) {
-                throw new ServiceException("所选结算单未启用或已关闭");
-            }
-            if (acc.getMaxProjectLimit() != null && acc.getMaxProjectLimit() > 0
-                    && acc.getLinkedCount() >= acc.getMaxProjectLimit()) {
-                throw new ServiceException("所选结算单已达到最大项目绑定上限");
-            }
-        } else {
-            List<GcpBillingAccount> available = billingAccountMapper.selectAvailableBySubjectId(subjectId);
-            if (available.isEmpty()) {
-                throw new ServiceException("该主体尚未同步或配置可用结算单，请先在主体管理页同步结算单");
-            }
+        // 未选择结算单时允许创建项目，后续可在项目明细中手动批量绑定结算单。
+        if (billingAccountId == null) {
+            return;
+        }
+        GcpBillingAccount acc = billingAccountMapper.selectGcpBillingAccountById(billingAccountId);
+        if (acc == null || !subjectId.equals(acc.getSubjectId())) {
+            throw new ServiceException("所选结算单不属于该主体");
+        }
+        if (!Integer.valueOf(1).equals(acc.getIsOpen()) || !"0".equals(acc.getStatus())) {
+            throw new ServiceException("所选结算单未启用或已关闭");
+        }
+        if (acc.getMaxProjectLimit() != null && acc.getMaxProjectLimit() > 0
+                && acc.getLinkedCount() >= acc.getMaxProjectLimit()) {
+            throw new ServiceException("所选结算单已达到最大项目绑定上限");
         }
     }
 

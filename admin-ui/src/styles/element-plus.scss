@@ -224,7 +224,7 @@ html[data-theme] .el-select__wrapper {
   background-color: var(--color-panel-secondary);
   box-shadow: 0 0 0 1px var(--color-border) inset;
   border-radius: var(--radius-md);
-  min-height: 34px;
+  transition: box-shadow var(--transition-fast), background-color var(--transition-fast);
 
   &:hover {
     box-shadow: 0 0 0 1px var(--color-border-strong) inset;

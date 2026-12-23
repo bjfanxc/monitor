@@ -5,6 +5,7 @@ import com.xinrun.common.core.controller.BaseController;
 import com.xinrun.common.core.domain.AjaxResult;
 import com.xinrun.common.core.page.TableDataInfo;
 import com.xinrun.common.enums.BusinessType;
+import com.xinrun.common.exception.ServiceException;
 import com.xinrun.system.domain.GcpBatchTask;
 import com.xinrun.system.domain.GcpProjectItem;
 import com.xinrun.system.service.IGcpProvisionService;
@@ -94,6 +95,24 @@ public class GcpProvisionController extends BaseController {
     public AjaxResult verifyBatch(@PathVariable Long id, @RequestBody(required = false) Map<String, Object> body) {
         List<Long> itemIds = extractItemIds(body);
         return success(gcpProvisionService.verifyBatch(id, itemIds));
+    }
+
+    @PreAuthorize("@ss.hasPermi('monitor:gcp:task:retry')")
+    @Log(title = "GCP批量绑定结算单", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/bindBilling")
+    public AjaxResult bindBilling(@PathVariable Long id, @RequestBody(required = false) Map<String, Object> body) {
+        List<Long> itemIds = extractItemIds(body);
+        Object rawBilling = body == null ? null : body.get("billingAccountId");
+        if (rawBilling == null) {
+            throw new ServiceException("请选择要绑定的结算单");
+        }
+        Long billingAccountId;
+        try {
+            billingAccountId = Long.parseLong(String.valueOf(rawBilling));
+        } catch (NumberFormatException e) {
+            throw new ServiceException("结算单ID格式不正确");
+        }
+        return success(gcpProvisionService.bindItemsBilling(id, itemIds, billingAccountId, getUsername()));
     }
 
     @PreAuthorize("@ss.hasPermi('monitor:gcp:task:query')")

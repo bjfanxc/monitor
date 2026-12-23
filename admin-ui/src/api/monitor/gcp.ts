@@ -372,6 +372,18 @@ export function verifyGcpBatch(
   })
 }
 
+export function bindGcpItemsBilling(
+  taskId: number | string,
+  data: { itemIds: number[]; billingAccountId: number }
+): Promise<ApiResponse<Record<string, unknown>>> {
+  return request<ApiResponse<Record<string, unknown>>>({
+    url: '/monitor/gcp/task/' + taskId + '/bindBilling',
+    method: 'post',
+    data,
+    timeout: 120000,
+  })
+}
+
 export function precheckGcpItem(itemId: number | string): Promise<ApiResponse<Record<string, unknown>>> {
   return request<ApiResponse<Record<string, unknown>>>({
     url: '/monitor/gcp/task/item/' + itemId + '/precheck',

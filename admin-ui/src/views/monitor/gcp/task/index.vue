@@ -9,6 +9,7 @@ import AppPageHeader from '@/components/app/AppPageHeader.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import {
   applyGcpItemBudget,
+  bindGcpItemsBilling,
   createGcpTask,
   delGcpTask,
   downloadGcpItemJson,
@@ -76,6 +77,7 @@ function createDefaultCreateForm(): GcpTaskCreatePayload {
 
 const subjectOptions = ref<GcpSubject[]>([])
 const billingOptions = ref<GcpBillingAccount[]>([])
+const billingLoading = ref(false)
 
 const taskLoading = ref(false)
 const taskList = ref<GcpTask[]>([])
@@ -121,8 +123,8 @@ const subjectSelectOptions = computed<SubjectSelectOption[]>(() =>
     }))
 )
 
-const billingSelectOptions = computed<BillingSelectOption[]>(() =>
-  billingOptions.value
+function mapBillingSelectOptions(list: GcpBillingAccount[]): BillingSelectOption[] {
+  return list
     .filter((b): b is GcpBillingAccount & { id: number } => typeof b.id === 'number')
     .map((b) => ({
       value: b.id,
@@ -135,6 +137,10 @@ const billingSelectOptions = computed<BillingSelectOption[]>(() =>
         ((b.maxProjectLimit ?? 0) > 0 ? '/' + b.maxProjectLimit : ''),
       disabled: b.isOpen !== 1 || b.status !== '0',
     }))
+}
+
+const billingSelectOptions = computed<BillingSelectOption[]>(() =>
+  mapBillingSelectOptions(billingOptions.value)
 )
 
 const selectedSubjectInfo = computed<GcpSubject | null>(() => {
@@ -244,6 +250,7 @@ function getItemList(): Promise<void> {
 function openCreateDialog(): void {
   void loadSubjectOptions()
   billingOptions.value = []
+  billingLoading.value = false
   createForm.value = createDefaultCreateForm()
   createOpen.value = true
   void nextTick(() => {
@@ -255,8 +262,10 @@ function handleSubjectChange(subjectId: number | string | undefined): void {
   createForm.value.billingAccountId = undefined
   if (!subjectId) {
     billingOptions.value = []
+    billingLoading.value = false
     return
   }
+  billingLoading.value = true
   listGcpBilling({ subjectId })
     .then((res) => {
       if (createForm.value.subjectId === subjectId) {
@@ -265,6 +274,11 @@ function handleSubjectChange(subjectId: number | string | undefined): void {
     })
     .catch((error) => {
       console.warn('[monitor/gcp/task] 获取结算单列表失败', error)
+    })
+    .finally(() => {
+      if (createForm.value.subjectId === subjectId) {
+        billingLoading.value = false
+      }
     })
 }
 
@@ -490,6 +504,108 @@ const budgetForm = reactive({
   thresholds: '50,90,100',
 })
 
+const bindBillingOpen = ref(false)
+const bindBillingSubmitting = ref(false)
+const bindBillingLoading = ref(false)
+const bindBillingOptions = ref<GcpBillingAccount[]>([])
+const bindBillingItemIds = ref<number[]>([])
+const bindBillingForm = reactive<{ billingAccountId?: number }>({
+  billingAccountId: undefined,
+})
+const bindBillingSelectOptions = computed<BillingSelectOption[]>(() =>
+  mapBillingSelectOptions(bindBillingOptions.value)
+)
+
+function openBindBillingDialog(): void {
+  if (!selectedTask.value || selectedTask.value.id === undefined) return
+  const ids = selectedItems.value
+    .map((i) => i.id)
+    .filter((id): id is number => typeof id === 'number')
+  if (ids.length === 0) {
+    modal.msgWarning('请先在项目明细中勾选需要绑定结算单的项目')
+    return
+  }
+  const subjectId = selectedTask.value.subjectId
+  if (subjectId === undefined) {
+    modal.msgWarning('当前批次缺少企业主体信息')
+    return
+  }
+  bindBillingItemIds.value = ids
+  bindBillingForm.billingAccountId = undefined
+  bindBillingOptions.value = []
+  bindBillingOpen.value = true
+  bindBillingLoading.value = true
+  listGcpBilling({ subjectId })
+    .then((res) => {
+      bindBillingOptions.value = res.data ?? []
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/task] 获取结算单列表失败', error)
+    })
+    .finally(() => {
+      bindBillingLoading.value = false
+    })
+}
+
+function submitBindBilling(): void {
+  if (!selectedTask.value || selectedTask.value.id === undefined) return
+  if (bindBillingForm.billingAccountId === undefined) {
+    modal.msgWarning('请选择要绑定的结算单')
+    return
+  }
+  const taskId = selectedTask.value.id
+  const billingAccountId = bindBillingForm.billingAccountId
+  const itemIds = [...bindBillingItemIds.value]
+  bindBillingSubmitting.value = true
+  bindGcpItemsBilling(taskId, { itemIds, billingAccountId })
+    .then((res) => {
+      const data = res.data ?? {}
+      const successCount = Number(data.successCount ?? 0)
+      const failCount = Number(data.failCount ?? 0)
+      const skippedCount = Number(data.skippedCount ?? 0)
+      bindBillingOpen.value = false
+      if (failCount > 0) {
+        const failures = Array.isArray(data.failures)
+          ? (data.failures as Array<{ itemId?: number; projectId?: string; message?: string }>)
+          : []
+        const detail = failures
+          .slice(0, 5)
+          .map((f) => (f.projectId || f.itemId || '') + ': ' + (f.message || '绑定失败'))
+          .join('\n')
+        modal
+          .alert(
+            '成功 ' +
+              successCount +
+              ' 个，失败 ' +
+              failCount +
+              ' 个' +
+              (skippedCount > 0 ? '，跳过已绑定 ' + skippedCount + ' 个' : '') +
+              (detail ? '\n' + detail : ''),
+            '批量绑定结算单结果',
+            { type: 'warning' }
+          )
+          .catch(() => {
+            // 忽略关闭
+          })
+      } else {
+        modal.msgSuccess(
+          '结算单绑定成功 ' +
+            successCount +
+            ' 个项目' +
+            (skippedCount > 0 ? '，跳过已绑定 ' + skippedCount + ' 个' : '')
+        )
+      }
+      void getItemList()
+      void getTaskList()
+    })
+    .catch((error) => {
+      console.warn('[monitor/gcp/task] 批量绑定结算单失败', error)
+    })
+    .finally(() => {
+      bindBillingSubmitting.value = false
+    })
+}
+
 function openBudgetDialog(row: GcpTaskItem): void {
   budgetTarget.value = row
   budgetForm.amount = ''
@@ -654,7 +770,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <el-form :model="taskQuery" size="small" :inline="true" class="task-filter">
+          <el-form :model="taskQuery" :inline="true" class="task-filter">
             <el-form-item>
               <el-select
                 v-model="taskQuery.subjectId"
@@ -692,7 +808,6 @@ onBeforeUnmount(() => {
             v-loading="taskLoading"
             :data="taskList"
             highlight-current-row
-            size="small"
             class="task-table"
             @current-change="handleSelectTask"
           >
@@ -804,6 +919,14 @@ onBeforeUnmount(() => {
               >
                 批量验收
               </AppButton>
+              <AppButton
+                v-hasPermi="['monitor:gcp:task:retry']"
+                variant="secondary"
+                size="sm"
+                @click="openBindBillingDialog"
+              >
+                批量绑定结算单
+              </AppButton>
               <AppButton variant="ghost" size="sm" @click="getItemList">
                 <template #icon><RefreshCw :size="14" /></template>
                 刷新
@@ -819,7 +942,6 @@ onBeforeUnmount(() => {
             <el-table
               v-loading="itemLoading"
               :data="itemList"
-              size="small"
               border
               @selection-change="handleItemSelectionChange"
             >
@@ -833,6 +955,7 @@ onBeforeUnmount(() => {
                       · 结算:
                       {{ scope.row.billingAccountName.replace('billingAccounts/', '') }}
                     </span>
+                    <span v-else class="billing-unbound"> · 未绑定结算单</span>
                   </div>
                 </template>
               </el-table-column>
@@ -991,11 +1114,12 @@ onBeforeUnmount(() => {
           </div>
         </el-form-item>
 
-        <el-form-item label="绑定结算单" prop="billingAccountId">
+        <el-form-item label="绑定结算单（可选）" prop="billingAccountId">
           <el-select
             v-model="createForm.billingAccountId"
-            placeholder="留空则按优先级自动选择可用结算单"
+            placeholder="可留空，创建项目后手动绑定结算单"
             clearable
+            :loading="billingLoading"
             style="width: 100%"
           >
             <el-option
@@ -1006,6 +1130,12 @@ onBeforeUnmount(() => {
               :disabled="b.disabled"
             />
           </el-select>
+          <div
+            v-if="createForm.subjectId && !billingLoading && billingOptions.length === 0"
+            class="form-tip-inline"
+          >
+            该主体暂无可用结算单，可先创建项目，稍后在项目明细中勾选并手动绑定结算单。
+          </div>
         </el-form-item>
 
         <el-row :gutter="16">
@@ -1183,6 +1313,56 @@ onBeforeUnmount(() => {
       </template>
     </el-dialog>
 
+    <el-dialog v-model="bindBillingOpen" title="批量绑定结算单" width="560px" append-to-body>
+      <el-form label-width="100px">
+        <el-form-item label="已选项目">
+          <span>已选择 {{ bindBillingItemIds.length }} 个项目，仅对未绑定结算单的项目生效</span>
+        </el-form-item>
+        <el-form-item label="结算单">
+          <el-select
+            v-model="bindBillingForm.billingAccountId"
+            placeholder="请选择要绑定的结算单"
+            :loading="bindBillingLoading"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="b in bindBillingSelectOptions"
+              :key="b.value"
+              :label="b.label"
+              :value="b.value"
+              :disabled="b.disabled"
+            />
+          </el-select>
+          <div
+            v-if="!bindBillingLoading && bindBillingOptions.length === 0"
+            class="form-tip-inline"
+          >
+            该主体暂无可用的结算单，请先在“企业主体与结算单”页面同步或启用结算单。
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <AppButton
+            variant="primary"
+            size="sm"
+            :loading="bindBillingSubmitting"
+            @click="submitBindBilling"
+          >
+            确认绑定
+          </AppButton>
+          <AppButton
+            variant="secondary"
+            size="sm"
+            :disabled="bindBillingSubmitting"
+            @click="bindBillingOpen = false"
+          >
+            取 消
+          </AppButton>
+        </div>
+      </template>
+    </el-dialog>
+
     <el-dialog
       v-model="previewOpen"
       :title="'SA 密钥 JSON - ' + (previewData.projectId ?? '')"
@@ -1315,6 +1495,10 @@ onBeforeUnmount(() => {
 .project-sub {
   font-size: var(--font-size-xs);
   color: var(--color-muted);
+}
+
+.billing-unbound {
+  color: var(--color-warning);
 }
 
 .step-break {
